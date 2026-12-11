@@ -21,7 +21,7 @@ W={ # id: nombre, descripción, icono, categoría, ajustes
  'notas':('Notas','Un cuaderno a mano en el escritorio','knotes','Utilities',{'letra':I(20,'Tamaño de letra',10,48),**MARCO,'texto':('Oculto','','')}),
 }
 MENU={k:B(True,'Mostrar '+n) for k,n in (('juegos','Juegos'),('internet','Internet'),('archivos','Archivos'),('comandos','la página de comandos'),('fondos','Fondos'),('ajustes','Ajustes'))}|{k:B(True,'Comando: '+n) for k,n in AC if k in 'bloquear captura silencio noche ventanas terminal monitor personalizar'.split()}
-TEMAS={'p5':'Persona 5','nar':'Naruto','esc':'Sobrio'}
+TEMAS={'p5':'Persona 5','nar':'Naruto','esc':'Sobrio','cae':'Caelestia'}
 CAB='''import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC
@@ -55,6 +55,7 @@ def ajustes(d,cfg):
             m=json.dumps([{'v':v,'t':t} for v,t in c[3]],ensure_ascii=False)
             b+=f'        QQC.ComboBox {{ id: c_{k}; property string valor; Kirigami.FormData.label: "{c[2]}:"; textRole: "t"; valueRole: "v"; model: {m}; onActivated: valor = currentValue; onValorChanged: currentIndex = Math.max(0, indexOfValue(valor)); Component.onCompleted: currentIndex = Math.max(0, indexOfValue(valor)) }}\n'
     wr(d+'ui/Ajustes.qml',f'import QtQuick\nimport QtQuick.Controls as QQC\nimport org.kde.kirigami as Kirigami\nimport org.kde.kcmutils as KCM\n\nKCM.SimpleKCM {{\n{a}    Kirigami.FormLayout {{\n{b}    }}\n}}\n')
+ajustes('cae.tablero/contents/',{'marco':B(True,'Marco de cristal alrededor de la pantalla'),'grosor':I(10,'Grosor del marco (px)',2,40),'radio':I(26,'Redondeo de las esquinas (px)',0,80),'arriba':B(True,'Bajar al llevar el ratón al borde de arriba')})
 for p,tn in TEMAS.items():
     if p!='esc': ajustes(f'{p}.menu/contents/',MENU)
     for w,(n,desc,ic,cat,cfg) in W.items():

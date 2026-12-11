@@ -30,10 +30,10 @@
                             T { width: 66; anchors.verticalCenter: parent.verticalCenter; text: modelData[0]; font.family: tm.fuente2; font.pixelSize: 19*tm.k }
                             T { anchors.verticalCenter: parent.verticalCenter; text: Math.round(modelData[1])+modelData[3]; font.pixelSize: 19*tm.k; color: modelData[2] } } } }
                 Item { visible: cfg.grafica; y: 228; width: parent.width; height: 96
-                    Rectangle { anchors.fill: parent; color: "#30000000"; border.color: "#40ffffff" }
+                    Rectangle { anchors.fill: parent; color: tm.id === "cae" ? Qt.alpha(tm.texto, 0.05) : "#30000000"; border.color: Qt.alpha(tm.id === "cae" ? tm.texto : "#ffffff", tm.id === "cae" ? 0.1 : 0.25); radius: tm.id === "cae" ? 14 : 0 }
                     Canvas { id: gr; anchors.fill: parent; anchors.margins: 2
                         Connections { target: root; function onHistChanged() { gr.requestPaint() } }
-                        onPaint: { const g = getContext("2d"), h = root.hist; g.reset(); g.strokeStyle = "#22ffffff"; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, height*i/4); g.lineTo(width, height*i/4); g.stroke() }
+                        onPaint: { const g = getContext("2d"), h = root.hist; g.reset(); g.strokeStyle = tm.id === "cae" ? Qt.alpha(tm.texto, 0.1) : "#22ffffff"; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, height*i/4); g.lineTo(width, height*i/4); g.stroke() }
                             [[0, tm.cpu], [1, tm.gpu]].forEach(([k, col]) => { g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); h.forEach((x, i) => { const px = width*(60-h.length+i)/59, py = height-2-(height-6)*x[k]/100; i ? g.lineTo(px, py) : g.moveTo(px, py) }); g.stroke() }) } } }
             }
         }

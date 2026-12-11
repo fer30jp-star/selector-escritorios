@@ -23,6 +23,8 @@ pub const PIEZAS: &[Pieza] = &[
     p("juegos", "Juegos", "Todos tus juegos, por tienda", "Barra", None),
     p("launchers", "Lanzadores", "Steam, Heroic, Epic y compañía", "Barra", None),
     p("waywallen", "Fondos", "Cambia los fondos animados", "Barra", None),
+    p("espacios", "Espacios", "Tus escritorios virtuales", "Barra", None),
+    p("tablero", "Tablero y marco", "Panel que baja desde arriba y marco de cristal", "Barra", None),
     p("sistema", "Estado del equipo", "Barras de CPU, gráfica, memoria y red", "Equipo", Some((400, 304))),
     p("hud", "Panel tecnológico", "Anillos y gráfica en vivo", "Equipo", Some((416, 400))),
     p("radar", "Radar", "Pentágono de atributos", "Equipo", Some((336, 352))),
@@ -72,7 +74,7 @@ impl Perfil {
         format!("[Containments][{c}]")
     }
 
-    /// Estética del perfil, según su menú: p5, nar o esc.
+    /// Estética del perfil, según su menú: p5, nar, cae o esc.
     pub fn tema(&self) -> String {
         self.applets().iter().find_map(|a| a.plugin.strip_suffix(".menu")).unwrap_or("esc").to_string()
     }
@@ -113,7 +115,7 @@ impl Perfil {
         self.applets()
             .into_iter()
             .filter(|a| {
-                let ok = a.plugin.split_once('.').is_some_and(|(t, n)| matches!(t, "p5" | "nar" | "esc") && n == base(pieza.id));
+                let ok = a.plugin.split_once('.').is_some_and(|(t, n)| matches!(t, "p5" | "nar" | "esc" | "cae") && n == base(pieza.id));
                 ok && (base(pieza.id) != "sonido" || barras.contains(&a.cont) == en_barra)
             })
             .collect()

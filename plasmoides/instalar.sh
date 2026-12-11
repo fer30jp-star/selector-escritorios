@@ -2,10 +2,10 @@
 # Copia las piezas comunes a cada widget y los instala o actualiza.
 cd "$(dirname "$0")" || exit 1
 python3 derivar.py && python3 widgets.py || exit 1
-for t in p5 nar; do cp $t.juegos/contents/ui/JuegosPantalla.qml $t.menu/contents/ui/; done
-for p in p5.* nar.* esc.*; do
+for t in p5 nar cae; do cp $t.juegos/contents/ui/JuegosPantalla.qml $t.menu/contents/ui/; done
+for p in p5.* nar.* esc.* cae.*; do
     [ -f "$p/metadata.json" ] || continue
     cp comun/*.qml "$p/contents/ui/"
-    case $p in esc.*) cp comun-esc/*.qml "$p/contents/ui/";; nar.*) cp comun-nar/*.qml "$p/contents/ui/";; esac
+    case $p in esc.*) cp comun-esc/*.qml "$p/contents/ui/";; nar.*) cp comun-nar/*.qml "$p/contents/ui/";; cae.*) cp comun-cae/* "$p/contents/ui/";; esac
     kpackagetool6 -t Plasma/Applet -u "$p" >/dev/null 2>&1 || kpackagetool6 -t Plasma/Applet -i "$p" || exit 1
 done

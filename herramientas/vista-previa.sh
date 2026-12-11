@@ -17,13 +17,13 @@ open(p,'w').write(t)
 PY
 sed -i 's/^Active=true/Active=false/' "$T/kwinrc"
 cat > "$T/dentro.sh" <<IN
-export XDG_CURRENT_DESKTOP=KDE QT_QPA_PLATFORM=wayland
+export QT_FORCE_STDERR_LOGGING=1 XDG_CURRENT_DESKTOP=KDE QT_QPA_PLATFORM=wayland
 dbus-update-activation-environment WAYLAND_DISPLAY DISPLAY QT_QPA_PLATFORM XDG_CONFIG_HOME XDG_CURRENT_DESKTOP
 foto(){ spectacle -b -n -f -o "\$1"; sleep 2; }
 plasmashell --no-respawn > "$T/registro" 2>&1 & sleep 9
 foto "$OUT"
 $EXTRA
-grep -E 'plasmoids/(p5|nar)\.' "$T/registro" >&3
+grep -E 'plasmoids/(p5|nar|esc|cae)\.' "$T/registro" >&3
 IN
 export XDG_CONFIG_HOME=$T; unset WAYLAND_DISPLAY DISPLAY
 timeout 70 dbus-run-session -- kwin_wayland --virtual --width 1920 --height 1080 --no-lockscreen --socket wayland-vista-$$ --exit-with-session "bash $T/dentro.sh" 3>&1 >/dev/null 2>&1

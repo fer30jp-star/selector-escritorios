@@ -20,6 +20,16 @@ __pycache__/
 /plasmoides/nar.juegos/
 /plasmoides/esc.*/
 /plasmoides/*.menu/contents/ui/JuegosPantalla.qml
+/plasmoides/cae.*/
+!/plasmoides/cae.menu/
+!/plasmoides/cae.reloj/
+!/plasmoides/cae.tablero/
+!/plasmoides/cae.espacios/
+!/plasmoides/cae.calendario/
+/plasmoides/cae.*/contents/ui/*.qml
+!/plasmoides/cae.*/contents/ui/main.qml
+/plasmoides/cae.*/contents/ui/qmldir
+/plasmoides/cae.*/contents/config/
 # generados por widgets.py e instalar.sh
 /plasmoides/p5.corredor/
 /plasmoides/p5.sistema/

@@ -1,0 +1,1 @@
+{"KPackageStructure":"Plasma/Applet","KPlugin":{"Id":"cae.menu","Name":"Menú (Caelestia)","Description":"Lanzador que sube desde abajo","Icon":"applications-all","Category":"Application Launchers","Version":"1.0","License":"GPL-3.0","Authors":[{"Name":"Selector de escritorios"}]},"X-Plasma-Provides":["org.kde.plasma.launchermenu"],"X-Plasma-API-Minimum-Version":"6.0"}

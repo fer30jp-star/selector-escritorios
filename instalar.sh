@@ -25,7 +25,7 @@ Comment=$3
 Exec=$B/$4
 Icon=$D/icono.svg
 Categories=Utility;Settings;
-Keywords=escritorio;tema;persona;naruto;
+Keywords=escritorio;tema;persona;naruto;caelestia;
 Terminal=false
 StartupNotify=false
 X-KDE-Shortcuts=$5
@@ -35,8 +35,8 @@ entrada selector-escritorios "Selector de escritorios" "Elige entre tus escritor
 entrada escritorio-alternar "Escritorio anterior" "Vuelve al último escritorio usado" "escritorio alternar" "Meta+Alt+5"
 kbuildsycoca6 >/dev/null 2>&1 || true
 [ -d "$D/original" ] || "$B/escritorio" guardar original # tu escritorio de siempre, por si quieres volver
-for t in persona5 naruto; do
-    python3 "temas/$t/gen.py"
+for t in persona5 naruto caelestia; do python3 "temas/$t/gen.py"; done
+for t in persona5 naruto caelestia caelestia-oscuro; do
     [ -d "$D/$t" ] || "$B/escritorio" importar "perfiles/$t.escritorio"
 done
 echo "Listo. Abre «Selector de escritorios» en el menú, o pulsa Meta+Alt+E."

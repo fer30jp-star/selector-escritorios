@@ -85,3 +85,31 @@ t=neu('juegos','JuegosPantalla'); t=sub(t,'ELIGE TU JUEGO','Juegos'); t=sub(t,'r
 t=sub(t,'rotation: index % 2 ? -2 : -4','rotation: 0'); t=sub(t,'rotation: g.cur ? -2.5 : 0','rotation: 0')
 t=cut(t,'        Canvas {\n            anchors.fill: parent\n','        Ransom {','')
 pantalla(t,'esc'); put('juegos','Juegos','Todos tus juegos, por tienda','Application Launchers',neu('juegos'),svg('<path d="M14 14h20c7 0 10 20 5 21-4 1-6-6-9-6H18c-3 0-5 7-9 6-5-1-2-21 5-21z"/><path d="M16 19v6M13 22h6M31 20v.1M34 24v.1"/>'),'esc')
+
+# ================================================================ Caelestia: los colores salen de Pal, así sirven para claro y oscuro
+PAL={'#f6f4ef':'Pal.texto','#e60012':'Pal.cont','#0b0b0b':'Pal.tarjeta2','#1d1d1d':'Pal.tarjeta','#8f000c':'Pal.cont','#ff4a58':'Pal.primario','#9a9590':'Pal.suave','#777':'Pal.trazo','#ffcf3f':'Pal.ambar',
+ '#4a4744':'Pal.trazo','#151515':'Pal.tarjeta2','#d80b0b0b':'Qt.alpha(Pal.fondo, 0.88)','#cc0b0b0b':'Qt.alpha(Pal.fondo, 0.85)','#e0080808':'Qt.alpha(Pal.fondo, 0.8)'}
+def cris(p,f='main'):
+    t=open(f'p5.{p}/contents/ui/{f}.qml').read()
+    t=re.sub(r'"(#[0-9a-f]+)"',lambda m:PAL.get(m[1],m[0]),t)
+    t=re.sub(r'font\.pixelSize: ([^;}\n]+?)(?= *[;}\n])',r'font.pixelSize: 0.64*(\1)',t)
+    t=t.replace('"Anton"','Pal.letra').replace('"Bebas Neue"','Pal.letra').replace('.toUpperCase()','')
+    return re.sub(r'rotation: -?[\d.]+(?=[ ;\n])','rotation: 0',re.sub(r'rotation: [\w.]+(?: % 2)? \? -?[\d.]+ : -?[\d.]+','rotation: 0',t))
+# el icono de la barra pasa a ser un botón redondo del color del texto
+def icono(t): return re.sub(r'        Image \{ anchors\.fill: parent;[^\n]*source: "icono\.svg"[^\n]*\n','        Boton { anchors.fill: parent; icono: Qt.resolvedUrl("icono.svg"); sobre: parent.containsMouse }\n',t,count=1)
+t=icono(cris('waywallen'))
+for a,b in (('"FONDOS"','"Fondos"'),('AL AZAR','Al azar'),('"Persona 5"','"Cristal"'),('"@persona5"','"@caelestia"'),('Workshop P5','Workshop'),("'persona 5'","'crystal'")): t=sub(t,a,b)
+put('waywallen','Fondos (Caelestia)','Cambia los fondos de Waywallen','Utilities',t,svg('<rect x="6" y="9" width="36" height="30" rx="6"/><path d="M6 33l10-11 8 8 6-6 12 11"/><circle cx="32" cy="18" r="3"/>'),'cae')
+t=sub(icono(cris('launchers')),'"EQUIPO"','"Lanzadores"')
+put('launchers','Lanzadores (Caelestia)','Steam, Heroic, Epic y compañía','Application Launchers',t,svg('<rect x="7" y="7" width="14" height="14" rx="5"/><rect x="27" y="7" width="14" height="14" rx="5"/><rect x="7" y="27" width="14" height="14" rx="5"/><rect x="27" y="27" width="14" height="14" rx="5"/>'),'cae')
+t=cris('juegos','JuegosPantalla'); t=cut(t,'        Canvas {\n            anchors.fill: parent\n','        Ransom {','')
+for a,b in (('ELIGE TU JUEGO','Juegos'),('ESCRIBE PARA BUSCAR','Escribe para buscar'),('NO HAY NINGUNO CON ESE NOMBRE','Nada con ese nombre'),('ÁBRELO PARA VER SUS JUEGOS','Ábrelo para ver sus juegos'),('NADA POR AQUÍ','Nada por aquí'),('"ABRIR "','"Abrir "')): t=sub(t,a,b)
+t=sub(t,'(cur ? 34 : (index % 3)*10)','(cur ? 20 : 0)')
+t=re.sub(r' *Rectangle \{ visible: g\.cur;[^\n]*\n','',t)
+t=sub(t,'Rectangle { anchors.fill: parent; color: g.cur ? Pal.texto : Pal.trazo;','Rectangle { anchors.fill: parent; radius: 20*scr.u; color: g.cur ? Pal.primario : Pal.trazo;')
+t=sub(t,'color: Pal.tarjeta2; clip: true','radius: 18*scr.u; color: Pal.tarjeta2')
+t=sub(t,'Image { anchors.fill: parent; asynchronous: true; smooth: true;','Kirigami.ShadowedImage { anchors.fill: parent; radius: 18*scr.u; color: "transparent"; asynchronous: true;')
+t=sub(t,'height: 42*scr.u; color: g.cur','height: 42*scr.u; bottomLeftRadius: 18*scr.u; bottomRightRadius: 18*scr.u; color: g.cur')
+t=sub(t,'x: -6*scr.u; y: 6*scr.u; width: st','x: 8*scr.u; y: 8*scr.u; width: st')
+t2=icono(cris('juegos')); t2=sub(t2,'Layout.minimumWidth: height; Layout.preferredWidth: height','readonly property bool vert: Plasmoid.formFactor === 3\n        Layout.minimumWidth: vert ? 0 : height; Layout.preferredWidth: vert ? -1 : height; Layout.minimumHeight: vert ? width : 0; Layout.preferredHeight: vert ? width : -1')
+pantalla(t,'cae'); put('juegos','Juegos (Caelestia)','Todos tus juegos, por tienda','Application Launchers',t2,svg('<path d="M14 14h20c7 0 10 20 5 21-4 1-6-6-9-6H18c-3 0-5 7-9 6-5-1-2-21 5-21z"/><path d="M16 19v6M13 22h6M31 20v.1M34 24v.1"/>'),'cae')
