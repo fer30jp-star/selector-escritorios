@@ -69,7 +69,7 @@ PlasmoidItem {
                 ["INTERNET", () => showRow(root.category(/internet/i)), "internet"],
                 ["ARCHIVOS", () => exec("kioclient exec \"$HOME\""), "archivos"],
                 ["COMANDOS", () => irA(1), "comandos"],
-                ["FONDOS", () => exec("$HOME/.local/bin/wwrs pick"), "fondos"],
+                ["FONDOS", () => exec("if [ -x \"$HOME/.local/bin/wwrs\" ]; then \"$HOME/.local/bin/wwrs\" pick; else systemsettings kcm_wallpaper; fi"), "fondos"],
                 ["AJUSTES", () => exec("systemsettings"), "ajustes"],
                 ["CAMBIAR MUNDO", () => exec("$HOME/.local/bin/selector-escritorios")],
                 ["SALIR", () => exec("qdbus org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt.promptAll")]

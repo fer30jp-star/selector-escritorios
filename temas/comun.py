@@ -58,9 +58,15 @@ def xcursor(draw,hot):
         ch=struct.pack('<9I',36,0xfffd0002,z,1,z,z,hx,hy,0)+bytes(su.get_data())
         toc+=struct.pack('<3I',0xfffd0002,z,off+len(body)); body+=ch
     return b'Xcur'+struct.pack('<3I',16,0x10000,n)+toc+body
-def cursor_theme(ident,name,left,hand,inherits='Nordic-cursors'):
+def base_cursores(nombre=None):
+    """Tema del que se heredan los demás cursores: el de siempre o el de KDE."""
+    for n in (nombre,'Nordic-cursors','breeze_cursors'):
+        for d in (H+'/.icons',S+'/icons','/usr/share/icons'):
+            if n and os.path.isdir(f'{d}/{n}/cursors'): return n,f'{d}/{n}/cursors/'
+    return 'breeze_cursors','/nada/'
+def cursor_theme(ident,name,left,hand,inherits=None):
     """Instala un cursor: flecha y mano propias, el resto heredado."""
-    CUR=f'{S}/icons/{ident}/'; BASE=f'{H}/.icons/{inherits}/cursors/'; os.makedirs(CUR+'cursors',exist_ok=True)
+    inherits,BASE=base_cursores(inherits); CUR=f'{S}/icons/{ident}/'; os.makedirs(CUR+'cursors',exist_ok=True)
     def link(p,to):
         if os.path.lexists(p): os.remove(p)
         os.symlink(to,p)

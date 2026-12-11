@@ -5,7 +5,9 @@
 //!   fondos     "clave-del-monitor id" por línea (Waywallen)
 //! Al salir de un perfil se guarda su estado, así los cambios hechos en él se conservan.
 
+mod compartir;
 mod ini;
+mod piezas;
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -448,6 +450,96 @@ fn preview(name: &str) -> Result<()> {
     Ok(())
 }
 
+// ---------------------------------------------------------------- personalizar
+
+fn load_parts(dir: &Path) -> piezas::Perfil {
+    let f = |n: &str| Ini::parse(&read(&dir.join("archivos").join(n)));
+    piezas::Perfil {
+        widgets: f(WHOLE[0]),
+        paneles: f(WHOLE[1]),
+        memoria: serde_json::from_str(&read(&dir.join("piezas.json"))).unwrap_or_default(),
+    }
+}
+
+fn backup_parts(dir: &Path) -> Result<()> {
+    let old = dir.join("deshacer");
+    fs::create_dir_all(&old)?;
+    for f in WHOLE {
+        fs::copy(dir.join("archivos").join(f), old.join(f))?;
+    }
+    Ok(())
+}
+
+/// Edita un perfil. Si es el que está en uso, Plasma se detiene un momento para que no pise los cambios.
+fn edit(name: &str, f: impl FnOnce(&Path) -> Result<()>) -> Result<()> {
+    must_exist(name)?;
+    let dir = profile(name);
+    if name != current() {
+        return f(&dir);
+    }
+    let old: Vec<u64> = displays().iter().map(|d| d.0).collect();
+    save_wallpapers(&dir)?;
+    let saved = saved_wallpapers(&dir);
+    if !plasmashell("stop") {
+        bail!("no se pudo detener plasmashell; no se cambió nada");
+    }
+    let res = save(name).and_then(|_| f(&dir)).and_then(|_| install(name));
+    plasmashell("reset-failed");
+    let started = plasmashell("start");
+    res?;
+    if !started {
+        bail!("plasmashell no arrancó; prueba: systemctl --user start plasma-plasmashell");
+    }
+    if !saved.is_empty() {
+        confirm_wallpapers(&saved, &old);
+    }
+    Ok(())
+}
+
+fn customize(name: &str, changes: &[String]) -> Result<()> {
+    if changes.is_empty() {
+        bail!("no hay nada que cambiar");
+    }
+    edit(name, |dir| {
+        let mut p = load_parts(dir);
+        for c in changes {
+            p.cambiar(c)?; // si uno falla, no se escribe ninguno
+        }
+        backup_parts(dir)?;
+        write(&dir.join("archivos").join(WHOLE[0]), &p.widgets.render())?;
+        write(&dir.join("archivos").join(WHOLE[1]), &p.paneles.render())?;
+        write(&dir.join("piezas.json"), &serde_json::to_string(&p.memoria)?)
+    })
+}
+
+/// Vuelve a como estaba antes del último cambio (repetirlo lo rehace).
+fn undo(name: &str) -> Result<()> {
+    let old = profile(name).join("deshacer");
+    if !old.join(WHOLE[0]).exists() {
+        bail!("no hay cambios que deshacer en «{name}»");
+    }
+    edit(name, |dir| {
+        for f in WHOLE {
+            let (now, before) = (read(&dir.join("archivos").join(f)), read(&old.join(f)));
+            write(&dir.join("archivos").join(f), &before)?;
+            write(&old.join(f), &now)?;
+        }
+        Ok(())
+    })
+}
+
+fn options(name: &str) -> Result<String> {
+    must_exist(name)?;
+    let mut p = load_parts(&profile(name));
+    if name == current() {
+        p.widgets = Ini::parse(&read(&config().join(WHOLE[0])));
+        p.paneles = Ini::parse(&read(&config().join(WHOLE[1])));
+    }
+    let mut v = p.estado(|id| home().join(".local/share/plasma/plasmoids").join(id).is_dir());
+    v["deshacer"] = profile(name).join("deshacer").join(WHOLE[0]).exists().into();
+    Ok(v.to_string())
+}
+
 fn list_json() -> String {
     let c = current();
     let v: Vec<_> = list()
@@ -475,6 +567,11 @@ Uso: escritorio <orden>
   duplicar <de> <a>     copia un perfil
   renombrar <de> <a>    cambia el nombre de un perfil
   borrar <perfil>       lo manda a ~/.local/share/escritorios/.papelera
+  opciones <perfil>     widgets y ajustes de la barra (JSON)
+  ajustar <perfil> clave=valor…   enciende o apaga widgets (p. ej. hud=1 ocultar=siempre)
+  deshacer <perfil>     vuelve a como estaba antes del último ajuste
+  exportar <perfil> [archivo]     lo guarda sin datos personales, para compartirlo
+  importar <archivo>    añade un escritorio compartido
   vista <perfil>        regenera su imagen de vista previa
   lista [--json]        perfiles disponibles
   actual                perfil activo";
@@ -503,6 +600,23 @@ fn main() -> Result<()> {
         Some("duplicar") => with_lock(|| duplicate(arg.context("falta el perfil")?, a.get(2).context("falta el nombre nuevo")?)),
         Some("renombrar") => with_lock(|| rename(arg.context("falta el perfil")?, a.get(2).context("falta el nombre nuevo")?)),
         Some("borrar") => with_lock(|| delete(arg.context("falta el perfil")?)),
+        Some("opciones") => {
+            println!("{}", options(arg.unwrap_or(&current()))?);
+            Ok(())
+        }
+        Some("ajustar") => with_lock(|| customize(arg.context("falta el perfil")?, &a[2..])),
+        Some("deshacer") => with_lock(|| undo(arg.unwrap_or(&current()))),
+        Some("exportar") => {
+            let n = arg.context("falta el perfil")?;
+            let out = compartir::exportar(n, a.get(2).map(PathBuf::from))?;
+            println!("{}", out.display());
+            Ok(())
+        }
+        Some("importar") => with_lock(|| {
+            let n = compartir::importar(Path::new(arg.context("falta el archivo")?))?;
+            println!("{n}");
+            Ok(())
+        }),
         Some("vista") => preview(arg.unwrap_or(&current())),
         Some("lista") if arg == Some("--json") => {
             println!("{}", list_json());

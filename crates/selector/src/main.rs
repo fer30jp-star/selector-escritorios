@@ -1,5 +1,6 @@
 //! Selector de escritorios a pantalla completa. Todo el trabajo lo hace la orden `escritorio`.
 
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::sync::mpsc::{channel, Receiver, Sender};
@@ -30,6 +31,67 @@ impl Desk {
     }
 }
 
+#[derive(Deserialize, Clone, Default)]
+struct Pieza {
+    id: String,
+    nombre: String,
+    descripcion: String,
+    grupo: String,
+    activa: bool,
+}
+
+#[derive(Deserialize, Clone, Default)]
+struct Opciones {
+    piezas: Vec<Pieza>,
+    ocultar: String,
+    flotante: bool,
+    grosor: i32,
+    deshacer: bool,
+}
+
+/// Pantalla «Personalizar»: lo que hay puesto y los cambios aún sin aplicar.
+struct Ajustes {
+    perfil: String,
+    titulo: String,
+    activo: bool,
+    op: Opciones,
+    cambios: BTreeMap<String, String>,
+}
+
+impl Ajustes {
+    fn cargar(d: &Desk) -> Option<Self> {
+        let o = Command::new(tool()).args(["opciones", &d.name]).output().ok().filter(|o| o.status.success())?;
+        let op = serde_json::from_slice(&o.stdout).ok()?;
+        Some(Self { perfil: d.name.clone(), titulo: d.title.clone(), activo: d.active, op, cambios: BTreeMap::new() })
+    }
+
+    /// Anota un cambio, o lo olvida si vuelve a ser lo que ya había.
+    fn poner(&mut self, clave: &str, valor: String, antes: String) {
+        if valor == antes {
+            self.cambios.remove(clave);
+        } else {
+            self.cambios.insert(clave.into(), valor);
+        }
+    }
+
+    fn encender(&mut self, p: &Pieza, on: bool) {
+        self.poner(&p.id, (on as u8).to_string(), (p.activa as u8).to_string());
+    }
+
+    fn encendida(&self, p: &Pieza) -> bool {
+        self.cambios.get(&p.id).map_or(p.activa, |v| v == "1")
+    }
+
+    fn valor(&self, clave: &str, antes: &str) -> String {
+        self.cambios.get(clave).cloned().unwrap_or_else(|| antes.into())
+    }
+}
+
+/// Lo que traen los botones «Mínimo» y «Recomendado»; lo demás se apaga.
+const MINIMO: &[&str] = &["juegos", "launchers", "waywallen"];
+const RECOMENDADO: &[&str] =
+    &["juegos", "launchers", "waywallen", "corredor", "sonido@barra", "sistema", "musica", "calendario", "kakejiku", "misiones"];
+
 enum Ask {
     /// Copiar el perfil con otro nombre.
     Copy(String),
@@ -43,9 +105,12 @@ struct Done {
     ok: bool,
     select: Option<String>,
     refresh_image: Option<String>,
+    /// Perfil cuya vista previa hay que rehacer.
+    stale: Option<String>,
 }
 
 struct App {
+    ajustes: Option<Ajustes>,
     desks: Vec<Desk>,
     sel: usize,
     /// Posición animada del carrusel.
@@ -95,7 +160,10 @@ impl App {
         let desks = load();
         let sel = desks.iter().position(|d| d.active).unwrap_or(0);
         let mut app =
-            Self { desks, sel, pos: sel as f32, ask: None, input: String::new(), focus_input: false, note: Default::default(), busy: 0, tx, rx };
+            Self { ajustes: None, desks, sel, pos: sel as f32, ask: None, input: String::new(), focus_input: false, note: Default::default(), busy: 0, tx, rx };
+        if std::env::args().any(|a| a == "--personalizar") {
+            app.ajustes = app.desks.get(sel).and_then(Ajustes::cargar);
+        }
         // Los perfiles sin vista previa se capturan solos.
         for n in app.desks.iter().filter(|d| d.preview.is_empty()).map(|d| d.name.clone()).collect::<Vec<_>>() {
             app.refresh(&cc.egui_ctx, &n);
@@ -110,11 +178,13 @@ impl App {
         self.busy += 1;
         std::thread::spawn(move || {
             let (ok, message) = match Command::new(tool()).args(&args).output() {
+                Ok(o) if o.status.success() && message.ends_with(':') => (true, format!("{message} {}", String::from_utf8_lossy(&o.stdout).trim())),
                 Ok(o) if o.status.success() => (true, message),
                 Ok(o) => (false, String::from_utf8_lossy(&o.stderr).trim().trim_start_matches("Error: ").to_string()),
                 Err(e) => (false, e.to_string()),
             };
-            let _ = tx.send(Done { message, ok, select, refresh_image });
+            let stale = (ok && matches!(args[0].as_str(), "ajustar" | "deshacer" | "importar")).then(|| args.get(1).cloned()).flatten();
+            let _ = tx.send(Done { message, ok, select, refresh_image, stale });
             ctx.request_repaint();
         });
     }
@@ -148,6 +218,14 @@ impl App {
             let keep = d.select.filter(|_| d.ok).or_else(|| self.desks.get(self.sel).map(|x| x.name.clone()));
             self.desks = load();
             self.sel = self.desks.iter().position(|x| Some(&x.name) == keep.as_ref()).unwrap_or(0);
+            if let Some(n) = d.stale.filter(|n| self.desks.iter().any(|x| x.name == *n)) {
+                self.refresh(ctx, &n);
+            }
+            for n in self.desks.iter().filter(|x| x.preview.is_empty()).map(|x| x.name.clone()).collect::<Vec<_>>() {
+                if d.ok && self.busy == 0 {
+                    self.refresh(ctx, &n);
+                }
+            }
             if let Some(x) = d.refresh_image.and_then(|n| self.desks.iter().find(|x| x.name == n)) {
                 ctx.forget_image(&uri(x));
             }
@@ -158,12 +236,12 @@ impl App {
         let n = self.desks.len();
         let pressed = |k| ctx.input(|i| i.key_pressed(k));
         if pressed(Key::Escape) {
-            if self.ask.take().is_none() {
+            if self.ask.take().is_none() && self.ajustes.take().is_none() {
                 ctx.send_viewport_cmd(ViewportCommand::Close);
             }
             return;
         }
-        if self.ask.is_some() || n == 0 {
+        if self.ask.is_some() || self.ajustes.is_some() || n == 0 {
             return;
         }
         if pressed(Key::ArrowRight) || pressed(Key::Tab) {
@@ -174,6 +252,9 @@ impl App {
         }
         if pressed(Key::Enter) {
             self.enter(ctx);
+        }
+        if pressed(Key::P) {
+            self.ajustes = Ajustes::cargar(&self.desks[self.sel]);
         }
         if pressed(Key::F2) {
             self.start(false);
@@ -194,6 +275,135 @@ impl App {
         self.input = if copy { format!("{}-copia", d.name) } else { d.name.clone() };
         self.ask = Some(if copy { Ask::Copy(d.name.clone()) } else { Ask::Rename(d.name.clone()) });
         self.focus_input = true;
+    }
+
+    fn importar(&mut self, ctx: &egui::Context) {
+        let (tx, ctx) = (self.tx.clone(), ctx.clone());
+        self.busy += 1;
+        std::thread::spawn(move || {
+            let pick = Command::new("kdialog").args(["--title", "Importar escritorio", "--getopenfilename", &home().display().to_string(), "*.escritorio|Escritorios"]).output();
+            let file = pick.ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).filter(|s| !s.is_empty());
+            let done = |message: String, ok, select| Done { message, ok, select, refresh_image: None, stale: None };
+            let _ = tx.send(match file {
+                None => done(String::new(), true, None),
+                Some(f) => match Command::new(tool()).args(["importar", &f]).output() {
+                    Ok(o) if o.status.success() => {
+                        let n = String::from_utf8_lossy(&o.stdout).trim().to_string();
+                        done(format!("«{n}» añadido"), true, Some(n))
+                    }
+                    Ok(o) => done(String::from_utf8_lossy(&o.stderr).trim().trim_start_matches("Error: ").to_string(), false, None),
+                    Err(e) => done(e.to_string(), false, None),
+                },
+            });
+            ctx.request_repaint();
+        });
+    }
+
+    fn personalizar(&mut self, ctx: &egui::Context, u: f32, accent: Color32) {
+        let Some(mut a) = self.ajustes.take() else { return };
+        let (mut cerrar, mut aplicar, mut deshacer, mut mover) = (false, false, false, false);
+        let text = |s: &str, size: f32, c: Color32| egui::RichText::new(s).size(size * u).color(c);
+        let gris = Color32::from_gray(160);
+        let frame = egui::Frame::new().fill(INK).stroke(Stroke::new(3.0 * u, accent)).inner_margin(34.0 * u);
+        let alto = ctx.content_rect().height();
+        egui::Modal::new(egui::Id::unique("personalizar")).frame(frame).show(ctx, |ui| {
+            ui.set_width(1500.0 * u);
+            ui.horizontal(|ui| {
+                ui.label(text(&format!("PERSONALIZAR  {}", a.titulo.to_uppercase()), 46.0, PAPER));
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    for (label, set) in [("Todo apagado", Some(&[][..])), ("Mínimo", Some(MINIMO)), ("Recomendado", Some(RECOMENDADO)), ("Todo", None)] {
+                        if boton(ui, u, label, true, Color32::from_gray(44)) {
+                            for p in a.op.piezas.clone() {
+                                let on = set.is_none_or(|s| s.contains(&p.id.as_str()));
+                                a.encender(&p, on);
+                            }
+                        }
+                    }
+                });
+            });
+            ui.add_space(14.0 * u);
+            egui::ScrollArea::vertical().max_height((alto - 330.0 * u).max(200.0)).show(ui, |ui| {
+                for grupo in ["Barra", "Equipo", "Escritorio"] {
+                    let v: Vec<Pieza> = a.op.piezas.iter().filter(|p| p.grupo == grupo).cloned().collect();
+                    if v.is_empty() {
+                        continue;
+                    }
+                    let nombre = match grupo {
+                        "Barra" => "EN LA BARRA",
+                        "Equipo" => "ESTADO DEL EQUIPO",
+                        _ => "EN EL ESCRITORIO",
+                    };
+                    ui.label(text(nombre, 24.0, accent));
+                    ui.add_space(4.0 * u);
+                    egui::Grid::new(grupo).num_columns(4).spacing(vec2(14.0, 12.0) * u).show(ui, |ui| {
+                        for (i, p) in v.iter().enumerate() {
+                            let on = a.encendida(p);
+                            if interruptor(ui, u, p, on, accent, a.cambios.contains_key(&p.id)) {
+                                a.encender(p, !on);
+                            }
+                            if i % 4 == 3 {
+                                ui.end_row();
+                            }
+                        }
+                    });
+                    ui.add_space(16.0 * u);
+                }
+                ui.label(text("CÓMO SE COMPORTA LA BARRA", 24.0, accent));
+                ui.add_space(4.0 * u);
+                ui.horizontal(|ui| {
+                    let now = a.valor("ocultar", &a.op.ocultar);
+                    for (k, l) in [("siempre", "Siempre visible"), ("esquivar", "Deja pasar ventanas"), ("ocultar", "Se oculta sola")] {
+                        if boton(ui, u, l, true, if now == k { accent } else { Color32::from_gray(44) }) {
+                            let antes = a.op.ocultar.clone();
+                            a.poner("ocultar", k.into(), antes);
+                        }
+                    }
+                    ui.add_space(24.0 * u);
+                    let antes = (a.op.flotante as u8).to_string();
+                    let flota = a.valor("flotante", &antes) == "1";
+                    if boton(ui, u, "Flotante", true, if flota { accent } else { Color32::from_gray(44) }) {
+                        a.poner("flotante", (!flota as u8).to_string(), antes);
+                    }
+                    ui.add_space(24.0 * u);
+                    let antes = a.op.grosor.to_string();
+                    let g: i32 = a.valor("grosor", &antes).parse().unwrap_or(44);
+                    for (l, d) in [("−", -4), ("+", 4)] {
+                        if boton(ui, u, l, (28..=80).contains(&(g + d)), Color32::from_gray(44)) {
+                            a.poner("grosor", (g + d).to_string(), antes.clone());
+                        }
+                    }
+                    ui.label(text(&format!("Grosor {g}"), 22.0, PAPER));
+                });
+            });
+            ui.add_space(22.0 * u);
+            ui.horizontal(|ui| {
+                let n = a.cambios.len();
+                let label = if n == 0 { "Sin cambios".to_string() } else { format!("Aplicar ({n})") };
+                aplicar = boton(ui, u, &label, n > 0 && self.busy == 0, accent);
+                deshacer = boton(ui, u, "Deshacer lo último", a.op.deshacer && self.busy == 0, Color32::from_gray(44));
+                if a.activo {
+                    mover = boton(ui, u, "Mover y redimensionar", true, Color32::from_gray(44));
+                }
+                cerrar = boton(ui, u, "Cerrar", true, Color32::from_gray(44));
+                let t = if a.activo { "Al aplicar, la barra desaparece un momento." } else { "Lo verás cuando entres a este escritorio." };
+                ui.label(text(t, 18.0, gris));
+            });
+        });
+        if aplicar {
+            let mut args = vec!["ajustar".to_string(), a.perfil.clone()];
+            args.extend(a.cambios.iter().map(|(k, v)| format!("{k}={v}")));
+            let args: Vec<&str> = args.iter().map(String::as_str).collect();
+            self.work(ctx, &args, format!("«{}» actualizado", a.titulo), None, None);
+        } else if deshacer {
+            self.work(ctx, &["deshacer", &a.perfil], "Último cambio deshecho".into(), None, None);
+        } else if mover {
+            let _ = Command::new("busctl")
+                .args(["--user", "set-property", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "editMode", "b", "true"])
+                .status();
+            ctx.send_viewport_cmd(ViewportCommand::Close);
+        } else if !cerrar {
+            self.ajustes = Some(a);
+        }
     }
 
     fn dialog(&mut self, ctx: &egui::Context) {
@@ -240,6 +450,32 @@ impl App {
             }
         }
     }
+}
+
+/// Botón con la letra de la aplicación.
+fn boton(ui: &mut egui::Ui, u: f32, label: &str, on: bool, fill: Color32) -> bool {
+    let col = if on { PAPER } else { Color32::from_gray(95) };
+    let b = egui::Button::new(egui::RichText::new(label).size(22.0 * u).color(col)).fill(if on { fill } else { Color32::from_gray(26) }).corner_radius(0.0);
+    ui.add_enabled(on, b.min_size(vec2(60.0, 46.0) * u)).on_hover_cursor(egui::CursorIcon::PointingHand).clicked()
+}
+
+/// Tarjeta con interruptor; devuelve si se pulsó.
+fn interruptor(ui: &mut egui::Ui, u: f32, p: &Pieza, on: bool, accent: Color32, cambiado: bool) -> bool {
+    let (r, resp) = ui.allocate_exact_size(vec2(360.0, 74.0) * u, Sense::click());
+    let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
+    let q = ui.painter();
+    q.rect_filled(r, 0.0, Color32::from_gray(if resp.hovered() { 48 } else { 30 }));
+    if cambiado {
+        q.rect_stroke(r, 0.0, Stroke::new(2.0 * u, accent), StrokeKind::Inside);
+    }
+    let k = ui.ctx().animate_bool(resp.id, on);
+    let sw = Rect::from_center_size(pos2(r.right() - 46.0 * u, r.center().y), vec2(56.0, 28.0) * u);
+    q.rect_filled(sw, sw.height() / 2.0, Color32::from_gray(70).lerp_to_gamma(accent, k));
+    q.circle_filled(pos2(egui::lerp(sw.left() + 14.0 * u..=sw.right() - 14.0 * u, k), sw.center().y), 10.0 * u, PAPER);
+    let clip = q.with_clip_rect(Rect::from_min_max(r.min, pos2(sw.left() - 6.0 * u, r.bottom())));
+    clip.text(r.left_top() + vec2(16.0, 10.0) * u, Align2::LEFT_TOP, &p.nombre, FontId::proportional(23.0 * u), PAPER);
+    clip.text(r.left_top() + vec2(16.0, 43.0) * u, Align2::LEFT_TOP, &p.descripcion, FontId::proportional(16.0 * u), Color32::from_gray(160));
+    resp.clicked()
 }
 
 fn uri(d: &Desk) -> String {
@@ -319,7 +555,7 @@ impl eframe::App for App {
                 p.text(b.center(), Align2::CENTER_CENTER, "ESTÁS AQUÍ", font(22.0), PAPER);
             }
             let resp = ui.interact(r, egui::Id::unique(("escritorio", i)), Sense::click()).on_hover_cursor(egui::CursorIcon::PointingHand);
-            if resp.clicked() && self.ask.is_none() {
+            if resp.clicked() && self.ask.is_none() && self.ajustes.is_none() {
                 if i == self.sel {
                     go = true;
                 } else {
@@ -337,16 +573,19 @@ impl eframe::App for App {
         }
 
         // Botonera
-        let labels: [(&str, bool); 6] = [
-            (if cur.active { "Guardar cambios" } else { "Entrar" }, true),
+        let labels: [(&str, bool); 9] = [
+            (if cur.active { "Guardar" } else { "Entrar" }, true),
+            ("Personalizar", true),
             ("Duplicar", true),
             ("Renombrar", !cur.protected),
-            ("Borrar", !cur.protected && !cur.active),
+            ("Compartir", true),
+            ("Importar", self.busy == 0),
             ("Rehacer vista", true),
+            ("Borrar", !cur.protected && !cur.active),
             ("Cerrar", true),
         ];
-        let (bw, bh, gap) = (230.0 * u, 58.0 * u, 18.0 * u);
-        let mut x = s.center().x - (bw * 6.0 + gap * 5.0) / 2.0;
+        let (bw, bh, gap) = (190.0 * u, 58.0 * u, 16.0 * u);
+        let mut x = s.center().x - (bw * 9.0 + gap * 8.0) / 2.0;
         let mut clicked = None;
         for (k, (label, on)) in labels.iter().enumerate() {
             let r = Rect::from_min_size(pos2(x, s.top() + 945.0 * u), vec2(bw, bh));
@@ -360,25 +599,34 @@ impl eframe::App for App {
             };
             slanted(&p, r, 9.0 * u, fill);
             let col = if !*on { Color32::from_gray(90) } else if hot { INK } else { PAPER };
-            p.text(r.center(), Align2::CENTER_CENTER, label.to_uppercase(), font(25.0), col);
-            if *on && resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() && self.ask.is_none() {
+            p.text(r.center(), Align2::CENTER_CENTER, label.to_uppercase(), font(22.0), col);
+            if *on && resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() && self.ask.is_none() && self.ajustes.is_none() {
                 clicked = Some(k);
             }
         }
-        p.text(pos2(s.center().x, s.bottom() - 34.0 * u), Align2::CENTER_CENTER, "FLECHAS ELEGIR   ·   ENTER ENTRAR   ·   F2 RENOMBRAR   ·   ESC CERRAR", font(20.0), Color32::from_gray(150));
+        p.text(pos2(s.center().x, s.bottom() - 34.0 * u), Align2::CENTER_CENTER, "FLECHAS ELEGIR   ·   ENTER ENTRAR   ·   P PERSONALIZAR   ·   F2 RENOMBRAR   ·   ESC CERRAR", font(20.0), Color32::from_gray(150));
         match clicked {
             Some(0) if cur.active => self.work(&ctx, &["guardar"], format!("«{}» guardado tal como está", cur.title), None, None),
             Some(0) => go = true,
-            Some(1) => self.start(true),
-            Some(2) => self.start(false),
-            Some(3) => self.ask = Some(Ask::Delete(cur.name.clone())),
-            Some(4) => self.refresh(&ctx, &cur.name),
-            Some(5) => ctx.send_viewport_cmd(ViewportCommand::Close),
+            Some(1) => {
+                self.ajustes = Ajustes::cargar(&cur);
+                if self.ajustes.is_none() {
+                    self.note = ("No se pudieron leer las opciones".into(), false);
+                }
+            }
+            Some(2) => self.start(true),
+            Some(3) => self.start(false),
+            Some(4) => self.work(&ctx, &["exportar", &cur.name], "Guardado sin datos personales en:".into(), None, None),
+            Some(5) => self.importar(&ctx),
+            Some(6) => self.refresh(&ctx, &cur.name),
+            Some(7) => self.ask = Some(Ask::Delete(cur.name.clone())),
+            Some(8) => ctx.send_viewport_cmd(ViewportCommand::Close),
             _ => {}
         }
         if go {
             self.enter(&ctx);
         }
+        self.personalizar(&ctx, u, accent);
         self.dialog(&ctx);
     }
 }

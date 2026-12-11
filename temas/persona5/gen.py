@@ -155,7 +155,7 @@ TitleHeight=24
 ''')
 
 # ---------------------------------------------------------------- cursor
-CUR=S+'/icons/Persona5-cursors/'; BASE=H+'/.icons/Nordic-cursors/cursors/'
+CUR=S+'/icons/Persona5-cursors/'; import sys as _s; _s.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')); from comun import base_cursores; HEREDA,BASE=base_cursores()
 ARROW=[(2,1),(27,17),(16.5,18.5),(21,29),(15.5,31),(11.5,20.5),(4,27)]
 HAND=[(1,3),(23,10),(19,13),(30,20),(22,20.5),(27,31),(18,23.5),(12,30),(11,19),(3,17.5),(8.5,13)]
 def cursor_img(poly,size,fill):
@@ -177,7 +177,7 @@ os.makedirs(CUR+'cursors',exist_ok=True)
 for main,data in (('left_ptr',xcursor(ARROW,BLK,(2,1))),('pointer',xcursor(HAND,RED,(1,3)))):
     tgt=os.path.realpath(BASE+main)
     open(CUR+'cursors/'+main,'wb').write(data)
-    for n in os.listdir(BASE):
+    for n in (os.listdir(BASE) if os.path.isdir(BASE) else []):
         if n!=main and os.path.realpath(BASE+n)==tgt:
             p=CUR+'cursors/'+n
             if os.path.lexists(p): os.remove(p)
@@ -185,8 +185,9 @@ for main,data in (('left_ptr',xcursor(ARROW,BLK,(2,1))),('pointer',xcursor(HAND,
 for n,m in (('default','left_ptr'),('arrow','left_ptr'),('hand1','pointer'),('hand2','pointer'),('pointing_hand','pointer')):
     p=CUR+'cursors/'+n
     if not os.path.lexists(p): os.symlink(m,p)
-w(CUR+'index.theme','[Icon Theme]\nName=Persona 5\nComment=Cursor Persona 5\nInherits=Nordic-cursors\n')
+w(CUR+'index.theme','[Icon Theme]\nName=Persona 5\nComment=Cursor Persona 5\nInherits='+HEREDA+'\n')
 l=H+'/.icons/Persona5-cursors'
+os.makedirs(H+'/.icons',exist_ok=True)
 if not os.path.lexists(l): os.symlink(CUR.rstrip('/'),l)
 
 # ---------------------------------------------------------------- Konsole

@@ -66,7 +66,7 @@ PlasmoidItem {
                 ["網", "Internet", () => showRow(root.category(/internet/i), "INTERNET"), "internet"],
                 ["巻", "Archivos", () => exec("kioclient exec \"$HOME\""), "archivos"],
                 ["術", "Jutsus", () => irA(1), "comandos"],
-                ["幻", "Fondos", () => exec("$HOME/.local/bin/wwrs pick"), "fondos"],
+                ["幻", "Fondos", () => exec("if [ -x \"$HOME/.local/bin/wwrs\" ]; then \"$HOME/.local/bin/wwrs\" pick; else systemsettings kcm_wallpaper; fi"), "fondos"],
                 ["印", "Ajustes", () => exec("systemsettings"), "ajustes"],
                 ["里", "Cambiar de aldea", () => exec("$HOME/.local/bin/selector-escritorios")],
                 ["眠", "Salir", () => exec("qdbus org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt.promptAll")]

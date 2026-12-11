@@ -52,3 +52,4 @@ __pycache__/
 /plasmoides/p5.sonido/
 /plasmoides/nar.sonido/
 /plasmoides/*/contents/ui/Espectro.qml
+dist/

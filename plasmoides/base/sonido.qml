@@ -1,5 +1,5 @@
     Espectro { id: es; activo: cfg.estilo !== "volumen" }
-    readonly property string estilo: cfg.estilo === "auto" ? tm.sonido : cfg.estilo
+    readonly property string estilo: cfg.estilo === "auto" ? (enBarra && tm.sonido === "circulo" ? "barras" : tm.sonido) : cfg.estilo
     readonly property var salida: PV.PreferredDevice.sink
     readonly property real volumen: salida ? salida.volume/65536 : 0
     readonly property bool mudo: !!salida && salida.muted
@@ -39,7 +39,7 @@
                     } }
                 onPaint: {
                     const g = getContext("2d"), n = Math.max(1, v.length), w = width, h = height; g.reset()
-                    const c2 = tm.gpu, grad = (x0, y0, x1, y1) => { const q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, root.acento); q.addColorStop(1, cfg.degradado ? c2 : root.acento); return q }
+                    const c2 = root.enBarra && tm.id === "nar" ? "#c8202f" : tm.gpu, grad = (x0, y0, x1, y1) => { const q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, root.acento); q.addColorStop(1, cfg.degradado ? c2 : root.acento); return q }
                     const val = i => v[i] || 0
                     if (root.estilo === "espejo") {
                         g.fillStyle = grad(0, h/2, 0, 0); const p = w/n
@@ -71,12 +71,12 @@
                 visible: f.conVolumen || root.estilo === "volumen"
                 anchors { left: parent.left; right: parent.right; bottom: f.conVolumen ? parent.bottom : undefined; verticalCenter: f.conVolumen ? undefined : parent.verticalCenter }
                 height: Math.min(28, parent.height); spacing: 10
-                Kirigami.Icon { id: iv; width: fv.height; height: width; isMask: true; color: tm.texto; source: root.mudo ? "audio-volume-muted-symbolic" : root.volumen > 0.6 ? "audio-volume-high-symbolic" : "audio-volume-medium-symbolic"
+                Kirigami.Icon { id: iv; width: fv.height; height: width; isMask: true; color: root.enBarra ? Kirigami.Theme.textColor : tm.texto; source: root.mudo ? "audio-volume-muted-symbolic" : root.volumen > 0.6 ? "audio-volume-high-symbolic" : "audio-volume-medium-symbolic"
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.silenciar() } }
                 Item { width: fv.width-iv.width-tv.width-20; height: fv.height
                     Barra { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: Math.min(16, fv.height); valor: root.volumen*100; colorBarra: root.acento }
                     MouseArea { id: mv; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; preventStealing: true; onPressed: m => root.poner(m.x/width); onPositionChanged: m => { if (pressed) root.poner(m.x/width) } } }
-                T { id: tv; width: 46; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; text: Math.round(root.volumen*100)+"%"; font.pixelSize: 19*tm.k }
+                T { id: tv; width: 46; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; text: Math.round(root.volumen*100)+"%"; font.pixelSize: 19*tm.k; color: root.enBarra ? Kirigami.Theme.textColor : tm.texto }
             }
         }
     }
