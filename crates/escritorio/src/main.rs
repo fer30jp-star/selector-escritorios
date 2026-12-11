@@ -8,6 +8,7 @@
 mod compartir;
 mod ini;
 mod piezas;
+mod tessel;
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -576,17 +577,33 @@ Uso: escritorio <orden>
   lista [--json]        perfiles disponibles
   actual                perfil activo";
 
+/// En Tessel no hay paneles de Plasma: solo se cambian colores, tema y fondos.
+fn cambiar(name: &str) -> Result<()> {
+    if !tessel::activo() {
+        return switch(name);
+    }
+    let antes = current();
+    tessel::usar(name)?;
+    if antes != name {
+        write(&root().join("anterior"), &format!("{antes}\n"))?;
+    }
+    Ok(())
+}
+
 fn main() -> Result<()> {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let arg = a.get(1).map(String::as_str);
+    if tessel::activo() && matches!(a.first().map(String::as_str), Some("guardar" | "opciones" | "ajustar" | "deshacer" | "vista")) {
+        bail!("esa orden es solo para KDE Plasma; en Tessel los ajustes se hacen en su app de Ajustes");
+    }
     match a.first().map(String::as_str) {
         Some("alternar") => {
             let c = current();
             let prev = read(&root().join("anterior")).trim().to_string();
             let to = [prev, ORIGINAL.into()].into_iter().chain(list()).find(|p| *p != c && list().contains(p));
-            switch(&to.context("no hay otro escritorio al que cambiar")?)
+            cambiar(&to.context("no hay otro escritorio al que cambiar")?)
         },
-        Some("usar") => switch(arg.context("falta el nombre del perfil")?),
+        Some("usar") => cambiar(arg.context("falta el nombre del perfil")?),
         Some("guardar") => {
             let n = arg.map(String::from).unwrap_or_else(current);
             save(&n)?;

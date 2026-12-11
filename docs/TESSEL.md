@@ -44,3 +44,26 @@ Investigación (11 dic 2026) para mudar el proyecto de KDE Plasma a **Tessel**, 
 2. Si convence: generar desde `temas/` el tema labwc + GTK + paleta de cada escritorio (P5, P3, Naruto, Caelestia).
 3. Portar `escritorio` para que cambie perfiles de Tessel.
 4. Rehacer los widgets uno a uno como apps GTK 4/Rust con layer-shell, empezando por los más usados.
+
+## Estado de la mudanza (fase 1, hecha desde KDE)
+- `herramientas/a_tessel.py`: traduce cada perfil de KDE a `<perfil>/tessel.json` (acento, fondo de apps y barra,
+  transparencia y cristal, iconos, cursor, letra, claro/oscuro, fondo por monitor DP-1/DP-2). Ya corrido para todos.
+- `escritorio usar/alternar` detecta Tessel (`XDG_CURRENT_DESKTOP`) y aplica `tessel.json`: mezcla las claves en
+  `~/.config/tessel/dock/config.json`, reinicia `tessel-dock` (que pinta dock, barras de título y GTK con esos colores),
+  pone `gsettings` y los fondos con `tessel-shell set` (imagen o video con mpvpaper).
+  Las órdenes solo de Plasma (guardar, opciones, ajustar, deshacer, vista) se niegan en Tessel.
+- `juegos` abre los .desktop con `gio launch` si ya no hay `kioclient`.
+- `herramientas/tras_tessel.sh`: correr una vez al entrar a Tessel; agrega Meta+Alt+E / Meta+Alt+5 al `rc.xml` de
+  tessel-wc y aplica el perfil en uso.
+
+### Límites conocidos
+- Fondos de Wallpaper Engine tipo *scene* o *web* (Persona 5, Naruto, monitor 2 de Caelestia oscuro) no los reproduce
+  mpvpaper: se pone su vista previa (gif o jpg). Falta probar el cliente `layer_shell` de Waywallen sobre tessel-wc.
+- Los widgets `p5/p3/nar/cae/esc.*` no existen en Tessel (fase 2: reescribirlos en Rust + GTK 4 + layer-shell).
+- El cambio de Nobara también quita Konsole, Dolphin, Spectacle, Kate, Okular, Ark y KDE Connect (Tessel trae Ptyxis
+  y sus propias apps de archivos, capturas y editor).
+
+## Fase 2 (pendiente, ya dentro de Tessel)
+1. Probar `tras_tessel.sh` y el cambio entre perfiles.
+2. Waywallen `layer_shell` para los fondos scene/web.
+3. Widgets como apps GTK 4/Rust con layer-shell: juegos, recientes, reloj, música, sistema primero.
