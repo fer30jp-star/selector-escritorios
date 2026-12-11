@@ -192,6 +192,38 @@ fn heroic() -> Vec<Game> {
     out
 }
 
+// ---------------------------------------------------------------- Epic Games (cliente nativo de Linux)
+
+/// El cliente añade una línea por cambio: vale la última de cada instalación.
+fn epic() -> Vec<Game> {
+    let mut last: BTreeMap<String, Value> = BTreeMap::new();
+    for l in read(&home().join(".local/share/com.epicgames.eglv2/installations.jsonl")).lines() {
+        let Ok(x) = serde_json::from_str::<Value>(l) else { continue };
+        if let Some(id) = x["installationId"].as_str() {
+            last.insert(id.to_string(), x);
+        }
+    }
+    last.values()
+        .filter_map(|x| {
+            let (ns, item, app) = (x["namespace"].as_str()?, x["itemId"].as_str()?, x["artifactId"].as_str()?);
+            let dir = Path::new(x["dir"].as_str()?);
+            // Sin versión aún se está descargando; sin carpeta, se quitó o el disco no está montado.
+            if x["version"].as_str().unwrap_or("").is_empty() || !dir.join(".egstore").is_dir() {
+                return None;
+            }
+            Some(Game {
+                id: format!("epic:{app}"),
+                name: dir.file_name()?.to_string_lossy().into_owned(),
+                source: "epic",
+                cover: String::new(),
+                icon: "EpicGamesLauncher".into(),
+                last: 0,
+                cmd: v(&["xdg-open", &format!("com.epicgames.launcher://apps/{ns}%3A{item}%3A{app}?action=launch&silent=true")]),
+            })
+        })
+        .collect()
+}
+
 // ---------------------------------------------------------------- Lutris / Minecraft
 
 fn lutris() -> Vec<Game> {
@@ -385,6 +417,7 @@ fn history_file() -> PathBuf {
 fn all(es: &[Entry]) -> Vec<Game> {
     let mut g = steam();
     g.extend(heroic());
+    g.extend(epic());
     g.extend(lutris());
     g.extend(prism());
     g.extend(desktop_games(es));
