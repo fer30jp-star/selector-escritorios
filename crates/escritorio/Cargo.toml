@@ -1,0 +1,10 @@
+[package]
+name = "escritorio"
+version = "0.1.0"
+edition = "2021"
+description = "Cambia entre escritorios KDE Plasma completos (tema, paneles y wallpapers)"
+
+[dependencies]
+anyhow = "1"
+serde_json = "1"
+

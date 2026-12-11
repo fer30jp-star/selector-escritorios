@@ -1,0 +1,12 @@
+[package]
+name = "selector-escritorios"
+version = "0.1.0"
+edition = "2021"
+description = "Pantalla para elegir entre tus escritorios de KDE Plasma"
+
+[dependencies]
+eframe = { version = "0.37", default-features = false, features = ["glow", "wayland", "x11", "default_fonts"] }
+egui_extras = { version = "0.37", features = ["file", "image"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

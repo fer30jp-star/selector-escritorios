@@ -1,0 +1,406 @@
+//! Selector de escritorios a pantalla completa. Todo el trabajo lo hace la orden `escritorio`.
+
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
+use std::sync::mpsc::{channel, Receiver, Sender};
+
+use eframe::egui::{
+    self, pos2, vec2, Align2, Color32, CornerRadius, FontData, FontFamily, FontId, Key, Painter, Rect, Sense, Shape, Stroke,
+    StrokeKind, ViewportCommand,
+};
+use serde::Deserialize;
+
+const PAPER: Color32 = Color32::from_rgb(246, 244, 239);
+const INK: Color32 = Color32::from_rgb(13, 13, 16);
+
+#[derive(Deserialize, Clone, Default)]
+struct Desk {
+    name: String,
+    title: String,
+    subtitle: String,
+    accent: String,
+    preview: String,
+    active: bool,
+    protected: bool,
+}
+
+impl Desk {
+    fn color(&self) -> Color32 {
+        Color32::from_hex(&self.accent).unwrap_or(Color32::from_rgb(74, 163, 223))
+    }
+}
+
+enum Ask {
+    /// Copiar el perfil con otro nombre.
+    Copy(String),
+    Rename(String),
+    Delete(String),
+}
+
+/// Resultado de una orden en segundo plano.
+struct Done {
+    message: String,
+    ok: bool,
+    select: Option<String>,
+    refresh_image: Option<String>,
+}
+
+struct App {
+    desks: Vec<Desk>,
+    sel: usize,
+    /// Posición animada del carrusel.
+    pos: f32,
+    ask: Option<Ask>,
+    input: String,
+    focus_input: bool,
+    note: (String, bool),
+    busy: usize,
+    tx: Sender<Done>,
+    rx: Receiver<Done>,
+}
+
+fn home() -> PathBuf {
+    PathBuf::from(std::env::var("HOME").expect("HOME"))
+}
+fn tool() -> PathBuf {
+    home().join(".local/bin/escritorio")
+}
+
+fn load() -> Vec<Desk> {
+    let Ok(o) = Command::new(tool()).args(["lista", "--json"]).output() else { return vec![] };
+    let mut v: Vec<Desk> = serde_json::from_slice(&o.stdout).unwrap_or_default();
+    v.sort_by_key(|d| (!d.protected, d.title.to_lowercase()));
+    v
+}
+
+/// Nombre válido para un perfil: sin espacios ni signos.
+fn slug(s: &str) -> String {
+    let t: String = s.trim().to_lowercase().chars().map(|c| if c.is_alphanumeric() || c == '_' { c } else { '-' }).collect();
+    t.trim_matches('-').to_string()
+}
+
+impl App {
+    fn new(cc: &eframe::CreationContext<'_>) -> Self {
+        egui_extras::install_image_loaders(&cc.egui_ctx);
+        let mut fonts = egui::FontDefinitions::default();
+        for (name, file) in [("anton", "Anton-Regular.ttf"), ("bebas", "BebasNeue-Regular.ttf")] {
+            if let Ok(b) = std::fs::read(home().join(".local/share/fonts/Persona5").join(file)) {
+                fonts.font_data.insert(name.into(), FontData::from_owned(b).into());
+                fonts.families.entry(FontFamily::Proportional).or_default().insert(0, name.into());
+            }
+        }
+        cc.egui_ctx.set_fonts(fonts);
+        cc.egui_ctx.set_visuals(egui::Visuals::dark());
+        let (tx, rx) = channel();
+        let desks = load();
+        let sel = desks.iter().position(|d| d.active).unwrap_or(0);
+        let mut app =
+            Self { desks, sel, pos: sel as f32, ask: None, input: String::new(), focus_input: false, note: Default::default(), busy: 0, tx, rx };
+        // Los perfiles sin vista previa se capturan solos.
+        for n in app.desks.iter().filter(|d| d.preview.is_empty()).map(|d| d.name.clone()).collect::<Vec<_>>() {
+            app.refresh(&cc.egui_ctx, &n);
+        }
+        app
+    }
+
+    /// Ejecuta `escritorio <args>` sin congelar la ventana.
+    fn work(&mut self, ctx: &egui::Context, args: &[&str], message: String, select: Option<String>, refresh_image: Option<String>) {
+        let (tx, ctx) = (self.tx.clone(), ctx.clone());
+        let args: Vec<String> = args.iter().map(|s| s.to_string()).collect();
+        self.busy += 1;
+        std::thread::spawn(move || {
+            let (ok, message) = match Command::new(tool()).args(&args).output() {
+                Ok(o) if o.status.success() => (true, message),
+                Ok(o) => (false, String::from_utf8_lossy(&o.stderr).trim().trim_start_matches("Error: ").to_string()),
+                Err(e) => (false, e.to_string()),
+            };
+            let _ = tx.send(Done { message, ok, select, refresh_image });
+            ctx.request_repaint();
+        });
+    }
+
+    fn refresh(&mut self, ctx: &egui::Context, name: &str) {
+        self.work(ctx, &["vista", name], format!("Vista de «{name}» lista"), None, Some(name.into()));
+    }
+
+    fn enter(&mut self, ctx: &egui::Context) {
+        let Some(d) = self.desks.get(self.sel) else { return };
+        if !d.active {
+            // En su propio servicio: esta ventana se cierra y el cambio sigue.
+            let res = Command::new("systemd-run")
+                .args(["--user", "--collect", "--quiet", "--"])
+                .arg(tool())
+                .args(["usar", &d.name])
+                .stdin(Stdio::null())
+                .status();
+            if !res.is_ok_and(|s| s.success()) {
+                self.note = ("No se pudo iniciar el cambio".into(), false);
+                return;
+            }
+        }
+        ctx.send_viewport_cmd(ViewportCommand::Close);
+    }
+
+    fn poll(&mut self, ctx: &egui::Context) {
+        while let Ok(d) = self.rx.try_recv() {
+            self.busy -= 1;
+            self.note = (d.message, d.ok);
+            let keep = d.select.filter(|_| d.ok).or_else(|| self.desks.get(self.sel).map(|x| x.name.clone()));
+            self.desks = load();
+            self.sel = self.desks.iter().position(|x| Some(&x.name) == keep.as_ref()).unwrap_or(0);
+            if let Some(x) = d.refresh_image.and_then(|n| self.desks.iter().find(|x| x.name == n)) {
+                ctx.forget_image(&uri(x));
+            }
+        }
+    }
+
+    fn keys(&mut self, ctx: &egui::Context) {
+        let n = self.desks.len();
+        let pressed = |k| ctx.input(|i| i.key_pressed(k));
+        if pressed(Key::Escape) {
+            if self.ask.take().is_none() {
+                ctx.send_viewport_cmd(ViewportCommand::Close);
+            }
+            return;
+        }
+        if self.ask.is_some() || n == 0 {
+            return;
+        }
+        if pressed(Key::ArrowRight) || pressed(Key::Tab) {
+            self.sel = (self.sel + 1) % n;
+        }
+        if pressed(Key::ArrowLeft) {
+            self.sel = (self.sel + n - 1) % n;
+        }
+        if pressed(Key::Enter) {
+            self.enter(ctx);
+        }
+        if pressed(Key::F2) {
+            self.start(false);
+        }
+        if pressed(Key::Delete) {
+            let d = &self.desks[self.sel];
+            if !d.protected && !d.active {
+                self.ask = Some(Ask::Delete(d.name.clone()));
+            }
+        }
+    }
+
+    fn start(&mut self, copy: bool) {
+        let d = &self.desks[self.sel];
+        if !copy && d.protected {
+            return;
+        }
+        self.input = if copy { format!("{}-copia", d.name) } else { d.name.clone() };
+        self.ask = Some(if copy { Ask::Copy(d.name.clone()) } else { Ask::Rename(d.name.clone()) });
+        self.focus_input = true;
+    }
+
+    fn dialog(&mut self, ctx: &egui::Context) {
+        let Some(ask) = &self.ask else { return };
+        let accent = self.desks.get(self.sel).map(Desk::color).unwrap_or(PAPER);
+        let (title, old, text) = match ask {
+            Ask::Copy(n) => (format!("Duplicar «{n}»"), n.clone(), true),
+            Ask::Rename(n) => (format!("Renombrar «{n}»"), n.clone(), true),
+            Ask::Delete(n) => (format!("¿Borrar «{n}»?"), n.clone(), false),
+        };
+        let (mut yes, mut no) = (false, false);
+        let frame = egui::Frame::new().fill(INK).stroke(Stroke::new(2.0, accent)).inner_margin(26.0);
+        egui::Modal::new(egui::Id::unique("dialogo")).frame(frame).show(ctx, |ui| {
+            ui.set_width(420.0);
+            ui.label(egui::RichText::new(title).size(28.0).color(PAPER));
+            ui.add_space(10.0);
+            if text {
+                let r = ui.add(egui::TextEdit::singleline(&mut self.input).font(FontId::proportional(22.0)).desired_width(f32::INFINITY));
+                if std::mem::take(&mut self.focus_input) {
+                    r.request_focus();
+                }
+                yes |= r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
+            } else {
+                ui.label(egui::RichText::new("Se guarda en ~/.local/share/escritorios/.papelera, por si te arrepientes.").size(17.0));
+            }
+            ui.add_space(16.0);
+            ui.horizontal(|ui| {
+                yes |= ui.button(egui::RichText::new(if text { "Aceptar" } else { "Borrar" }).size(20.0)).clicked();
+                no = ui.button(egui::RichText::new("Cancelar").size(20.0)).clicked();
+            });
+        });
+        let new = slug(&self.input);
+        if yes && text && (new.is_empty() || new == old) {
+            no = true;
+        }
+        if no {
+            self.ask = None;
+        } else if yes {
+            match self.ask.take() {
+                Some(Ask::Copy(n)) => self.work(ctx, &["duplicar", &n, &new], format!("«{new}» creado"), Some(new.clone()), None),
+                Some(Ask::Rename(n)) => self.work(ctx, &["renombrar", &n, &new], format!("Ahora se llama «{new}»"), Some(new.clone()), None),
+                Some(Ask::Delete(n)) => self.work(ctx, &["borrar", &n], format!("«{n}» está en la papelera"), None, None),
+                None => {}
+            }
+        }
+    }
+}
+
+fn uri(d: &Desk) -> String {
+    format!("file://{}", d.preview)
+}
+
+/// Dibuja la vista previa del escritorio dentro de `r`, recortada para llenarlo.
+fn picture(ui: &egui::Ui, p: &Painter, d: &Desk, r: Rect, tint: Color32) -> bool {
+    if d.preview.is_empty() {
+        return false;
+    }
+    let img = egui::Image::new(uri(d)).show_loading_spinner(false);
+    let Ok(egui::load::TexturePoll::Ready { texture }) = img.load_for_size(ui.ctx(), vec2(1920.0, 1080.0)) else { return false };
+    p.image(texture.id, r, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), tint);
+    true
+}
+
+fn slanted(p: &Painter, r: Rect, k: f32, fill: Color32) {
+    let pts = vec![r.left_top() + vec2(k, 0.0), r.right_top() + vec2(k, 0.0), r.right_bottom() - vec2(k, 0.0), r.left_bottom() - vec2(k, 0.0)];
+    p.add(Shape::convex_polygon(pts, fill, Stroke::NONE));
+}
+
+impl eframe::App for App {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let ctx = ui.ctx().clone();
+        self.poll(&ctx);
+        self.keys(&ctx);
+        let s = ui.max_rect();
+        let u = (s.width() / 1920.0).min(s.height() / 1080.0);
+        let p = ui.painter().clone();
+        p.rect_filled(s, 0.0, INK);
+        let font = |size: f32| FontId::proportional(size * u);
+        if self.desks.is_empty() {
+            p.text(s.center(), Align2::CENTER_CENTER, "No encuentro la orden «escritorio» o no hay perfiles", font(40.0), PAPER);
+            return;
+        }
+        self.sel = self.sel.min(self.desks.len() - 1);
+        // Carrusel con inercia
+        let target = self.sel as f32;
+        let dt = ctx.input(|i| i.stable_dt).min(0.05);
+        self.pos += (target - self.pos) * (1.0 - (-dt * 14.0).exp());
+        if (target - self.pos).abs() > 0.002 {
+            ctx.request_repaint();
+        } else {
+            self.pos = target;
+        }
+        let cur = self.desks[self.sel].clone();
+        let accent = cur.color();
+        // De fondo, el propio escritorio elegido, muy oscurecido
+        picture(ui, &p, &cur, s, Color32::from_gray(38));
+        slanted(&p, Rect::from_min_size(s.left_top() - vec2(60.0 * u, 0.0), vec2(760.0 * u, 130.0 * u)), 40.0 * u, accent);
+        p.text(s.left_top() + vec2(64.0, 64.0) * u, Align2::LEFT_CENTER, "ELIGE TU MUNDO", font(66.0), PAPER);
+
+        let size = vec2(960.0, 540.0) * u;
+        let mid = pos2(s.center().x, s.top() + 480.0 * u);
+        let mut order: Vec<usize> = (0..self.desks.len()).collect();
+        order.sort_by(|a, b| (*b as f32 - self.pos).abs().total_cmp(&(*a as f32 - self.pos).abs()));
+        let mut go = false;
+        for i in order {
+            let d = &self.desks[i];
+            let off = i as f32 - self.pos;
+            let near = (1.0 - off.abs().min(1.0) * 0.36).max(0.4);
+            let x = off.signum() * (off.abs().min(1.0) * 700.0 + (off.abs() - 1.0).max(0.0) * 300.0) * u;
+            let r = Rect::from_center_size(mid + vec2(x, 0.0), size * near);
+            let light = (255.0 * (1.0 - off.abs().min(1.0) * 0.5)) as u8;
+            let border = if i == self.sel { d.color() } else { Color32::from_gray(70) };
+            p.rect_filled(r.translate(vec2(14.0, 16.0) * u), 0.0, Color32::from_black_alpha(150));
+            p.rect_filled(r, 0.0, Color32::from_gray(24));
+            if !picture(ui, &p, d, r, Color32::from_gray(light)) {
+                let t = if self.busy > 0 { "Preparando vista…" } else { "Sin vista previa" };
+                p.text(r.center(), Align2::CENTER_CENTER, t, font(28.0), Color32::GRAY);
+            }
+            p.rect_stroke(r, CornerRadius::ZERO, Stroke::new(if i == self.sel { 6.0 } else { 3.0 } * u, border), StrokeKind::Outside);
+            if d.active {
+                let b = Rect::from_min_size(r.left_top() + vec2(18.0, 18.0) * u, vec2(150.0, 40.0) * u);
+                slanted(&p, b, 8.0 * u, d.color());
+                p.text(b.center(), Align2::CENTER_CENTER, "ESTÁS AQUÍ", font(22.0), PAPER);
+            }
+            let resp = ui.interact(r, egui::Id::unique(("escritorio", i)), Sense::click()).on_hover_cursor(egui::CursorIcon::PointingHand);
+            if resp.clicked() && self.ask.is_none() {
+                if i == self.sel {
+                    go = true;
+                } else {
+                    self.sel = i;
+                }
+            }
+        }
+        let ty = s.top() + 806.0 * u;
+        p.text(pos2(s.center().x, ty), Align2::CENTER_CENTER, cur.title.to_uppercase(), font(64.0), PAPER);
+        p.text(pos2(s.center().x, ty + 52.0 * u), Align2::CENTER_CENTER, &cur.subtitle, font(26.0), Color32::from_gray(190));
+        if !self.note.0.is_empty() || self.busy > 0 {
+            let text = if self.busy > 0 { "Trabajando…" } else { &self.note.0 };
+            let col = if self.note.1 || self.busy > 0 { accent } else { Color32::from_rgb(255, 120, 110) };
+            p.text(pos2(s.center().x, s.top() + 900.0 * u), Align2::CENTER_CENTER, text, font(22.0), col);
+        }
+
+        // Botonera
+        let labels: [(&str, bool); 6] = [
+            (if cur.active { "Guardar cambios" } else { "Entrar" }, true),
+            ("Duplicar", true),
+            ("Renombrar", !cur.protected),
+            ("Borrar", !cur.protected && !cur.active),
+            ("Rehacer vista", true),
+            ("Cerrar", true),
+        ];
+        let (bw, bh, gap) = (230.0 * u, 58.0 * u, 18.0 * u);
+        let mut x = s.center().x - (bw * 6.0 + gap * 5.0) / 2.0;
+        let mut clicked = None;
+        for (k, (label, on)) in labels.iter().enumerate() {
+            let r = Rect::from_min_size(pos2(x, s.top() + 945.0 * u), vec2(bw, bh));
+            x += bw + gap;
+            let resp = ui.interact(r, egui::Id::unique(("boton", k)), if *on { Sense::click() } else { Sense::hover() });
+            let hot = *on && resp.hovered();
+            let fill = match (hot, k == 0) {
+                (true, _) => PAPER,
+                (_, true) => accent,
+                _ => Color32::from_gray(34),
+            };
+            slanted(&p, r, 9.0 * u, fill);
+            let col = if !*on { Color32::from_gray(90) } else if hot { INK } else { PAPER };
+            p.text(r.center(), Align2::CENTER_CENTER, label.to_uppercase(), font(25.0), col);
+            if *on && resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() && self.ask.is_none() {
+                clicked = Some(k);
+            }
+        }
+        p.text(pos2(s.center().x, s.bottom() - 34.0 * u), Align2::CENTER_CENTER, "FLECHAS ELEGIR   ·   ENTER ENTRAR   ·   F2 RENOMBRAR   ·   ESC CERRAR", font(20.0), Color32::from_gray(150));
+        match clicked {
+            Some(0) if cur.active => self.work(&ctx, &["guardar"], format!("«{}» guardado tal como está", cur.title), None, None),
+            Some(0) => go = true,
+            Some(1) => self.start(true),
+            Some(2) => self.start(false),
+            Some(3) => self.ask = Some(Ask::Delete(cur.name.clone())),
+            Some(4) => self.refresh(&ctx, &cur.name),
+            Some(5) => ctx.send_viewport_cmd(ViewportCommand::Close),
+            _ => {}
+        }
+        if go {
+            self.enter(&ctx);
+        }
+        self.dialog(&ctx);
+    }
+}
+
+fn main() -> eframe::Result {
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            .with_app_id("selector-escritorios")
+            .with_title("Selector de escritorios")
+            .with_inner_size([1600.0, 900.0])
+            .with_fullscreen(true)
+            .with_decorations(false),
+        ..Default::default()
+    };
+    eframe::run_native("selector-escritorios", options, Box::new(|cc| Ok(Box::new(App::new(cc)))))
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn nombres() {
+        assert_eq!(super::slug(" Mi Aldea! "), "mi-aldea");
+        assert_eq!(super::slug("../x"), "x");
+    }
+}

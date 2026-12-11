@@ -1,0 +1,14 @@
+target/
+__pycache__/
+/plasmoides/p5.*/contents/ui/Juegos.qml
+/plasmoides/nar.*/contents/ui/Juegos.qml
+/plasmoides/p5.*/contents/ui/Plazos.qml
+/plasmoides/nar.*/contents/ui/Plazos.qml
+/plasmoides/p5.*/contents/ui/Ransom.qml
+/plasmoides/nar.*/contents/ui/Ransom.qml
+/plasmoides/p5.*/contents/ui/Shell.qml
+/plasmoides/nar.*/contents/ui/Shell.qml
+/plasmoides/p5.*/contents/ui/Skew.qml
+/plasmoides/nar.*/contents/ui/Skew.qml
+/plasmoides/p5.*/contents/ui/T.qml
+/plasmoides/nar.*/contents/ui/T.qml
