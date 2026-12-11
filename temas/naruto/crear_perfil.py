@@ -30,8 +30,9 @@ for c in panels:
     put(s,C(c)+'[General]','AppletOrder',';'.join([by['menu'],by['juegos'],by['launchers'],by['waywallen'],spac[0],by['reloj'],spac[1],*extra]))
     put(sh,f'[PlasmaViews][Panel {c}]','floating','1'); put(sh,f'[PlasmaViews][Panel {c}][Defaults]','thickness','44')
 for c in docks:
-    put(s,C(c),'location','5'); put(s,C(c),'formfactor','3')
-    v=f'[PlasmaViews][Panel {c}]'; put(sh,v,'floating','1'); put(sh,v,'alignment','132'); put(sh,v,'panelLengthMode','1'); put(sh,v+'[Defaults]','thickness','52')
+    # en el monitor principal va abajo: un panel en el borde entre dos monitores no se puede ocultar
+    abajo=get(s,C(c),'lastScreen')=='0'; put(s,C(c),'location','4' if abajo else '5'); put(s,C(c),'formfactor','2' if abajo else '3')
+    v=f'[PlasmaViews][Panel {c}]'; put(sh,v,'panelVisibility','1'); put(sh,v,'floating','1'); put(sh,v,'alignment','132'); put(sh,v,'panelLengthMode','1'); put(sh,v+'[Defaults]','thickness','52')
 wr('plasmashellrc',dump(sh))
 # ---- escritorio principal
 cal=next((c,a) for c,a,p in applets(s) if p=='p5.calendario'); d=cal[0]

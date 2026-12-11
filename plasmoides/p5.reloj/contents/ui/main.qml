@@ -93,17 +93,17 @@ PlasmoidItem {
                     readonly property string k: plazos.clave(new Date(root.anio, root.mes, index+1))
                     readonly property bool esHoy: k === root.hoy
                     readonly property bool pasado: k < root.hoy
-                    readonly property string nota: plazos.datos[k] || ""
+                    readonly property string aviso: plazos.datos[k] || ""
                     x: (pos%7)*cal.cw; y: 32+Math.floor(pos/7)*cal.ch; width: cal.cw; height: cal.ch; z: esHoy ? 3 : dm.containsMouse ? 2 : 0
-                    Skew { anchors.fill: parent; anchors.margins: 3; slant: 10; color: dm.containsMouse ? "#f6f4ef" : d.k === root.sel ? "#3a3a3a" : "#e6161616"; border: d.nota ? "#ffcf3f" : d.k === root.sel ? "#f6f4ef" : "#3a3a3a"; borderWidth: d.nota || d.k === root.sel ? 2.5 : 1 }
+                    Skew { anchors.fill: parent; anchors.margins: 3; slant: 10; color: dm.containsMouse ? "#f6f4ef" : d.k === root.sel ? "#3a3a3a" : "#e6161616"; border: d.aviso ? "#ffcf3f" : d.k === root.sel ? "#f6f4ef" : "#3a3a3a"; borderWidth: d.aviso || d.k === root.sel ? 2.5 : 1 }
                     // estrella de «hoy»
                     Canvas { visible: d.esHoy; anchors.centerIn: parent; width: Math.max(parent.width, parent.height)*1.25; height: width; rotation: -12
                         onPaint: { const c = getContext("2d"), s = width/2; c.reset(); const st = (r, col) => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI/2+i*Math.PI/5, q = i%2 ? r*.55 : r; c.lineTo(s+q*Math.cos(a), s+q*Math.sin(a)) } c.closePath(); c.fill() }; st(s, "#f6f4ef"); st(s*.86, "#e60012") }
                         SequentialAnimation on scale { running: root.expanded && d.esHoy; loops: Animation.Infinite; NumberAnimation { to: 1.08; duration: 450; easing.type: Easing.OutQuad } NumberAnimation { to: 1; duration: 450; easing.type: Easing.InQuad } } }
                     T { anchors.centerIn: parent; text: d.index+1; font.pixelSize: d.esHoy ? 26 : 24; color: dm.containsMouse && !d.esHoy ? "#e60012" : d.esHoy ? "#f6f4ef" : d.pasado ? "#77736e" : d.pos%7 === 0 ? "#ff4a58" : d.pos%7 === 6 ? "#6ea0ff" : "#f6f4ef" }
                     Rectangle { visible: d.pasado; anchors.centerIn: parent; width: parent.width*0.6; height: 3; rotation: -24; color: "#8f000c"; antialiasing: true }
-                    T { visible: d.nota !== "" && !d.esHoy; x: 8; y: 2; text: "★"; font.pixelSize: 13; color: "#ffcf3f" }
-                    MouseArea { id: dm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { root.sel = d.k; nota.text = d.nota; nota.forceActiveFocus() } }
+                    T { visible: d.aviso !== "" && !d.esHoy; x: 8; y: 2; text: "★"; font.pixelSize: 13; color: "#ffcf3f" }
+                    MouseArea { id: dm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { root.sel = d.k; nota.text = d.aviso; nota.forceActiveFocus() } }
                 }
             }
         }

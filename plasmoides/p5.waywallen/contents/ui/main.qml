@@ -13,6 +13,10 @@ PlasmoidItem {
     property var screens: []
     property int target: 0          // 0 = todos los monitores
     property string filter: ""
+    readonly property string temaNombre: "Persona 5"
+    readonly property string temaClave: "@persona5"
+    property bool soloTema: false
+    onSoloTemaChanged: load()
     property string note: ""
     property bool paused: false
     property bool muted: false
@@ -27,7 +31,7 @@ PlasmoidItem {
     function disp() { return target > 0 ? " -d " + target : "" }
     function load() {
         sh.run(wwrs+" mute status", o => muted = o.trim() === "true")
-        sh.run(wwrs+" list --json --limit 400"+(filter ? " --search "+q(filter) : ""), (o, c) => { if (c === 0) { walls = JSON.parse(o); note = "" } else note = "Waywallen no responde: ábrelo con el botón APP" })
+        sh.run(wwrs+" list --json --limit 400"+((soloTema || filter) ? " --search "+q(((soloTema ? temaClave+" " : "")+filter).trim()) : ""), (o, c) => { if (c === 0) { walls = JSON.parse(o); note = "" } else note = "Waywallen no responde: ábrelo con el botón APP" })
         sh.run(wwrs+" displays --json", (o, c) => { if (c === 0) { screens = JSON.parse(o); if (!screens.some(s => s.id === target)) target = 0 } })
     }
     function step(dir) { sh.run(wwrs+" step "+dir+disp(), (o, c) => { note = c === 0 ? o.trim() : "No se pudo cambiar el fondo" }) }
@@ -69,6 +73,7 @@ PlasmoidItem {
                 Btn { label: "AL AZAR"; big: true; onClicked: root.step("random") }
                 Btn { label: "▶"; big: true; onClicked: root.step("next") }
                 Btn { label: root.muted ? "🔇" : "🔊"; big: true; on: root.muted; onClicked: { root.muted = !root.muted; sh.run(root.wwrs+" mute "+(root.muted ? "on" : "off")) } }
+                Btn { label: "★ "+root.temaNombre; big: true; on: root.soloTema; onClicked: root.soloTema = !root.soloTema }
                 Btn { label: "⚙"; big: true; on: root.config; onClicked: root.config = !root.config }
             }
             RowLayout { spacing: 4; visible: root.screens.length > 1

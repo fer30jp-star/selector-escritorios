@@ -20,7 +20,7 @@ def put(p,name,desc,cat,t,icon=None):
     if icon: open(d+'icono.svg','w').write(icon)
     json.dump({"KPackageStructure":"Plasma/Applet","KPlugin":{"Id":"nar."+p,"Name":name,"Description":desc,"Icon":"applications-games","Category":cat,"Version":"1.0","License":"GPL-3.0","Authors":[{"Name":"fernandoj"}]},"X-Plasma-API-Minimum-Version":"6.0"},open(f'nar.{p}/metadata.json','w'),ensure_ascii=False)
 # --- fondos
-t=base('waywallen'); t=sub(t,'"FONDOS"','"GENJUTSU"'); t=sub(t,'Workshop P5','Workshop Naruto'); t=sub(t,"'persona 5'","'naruto'"); t=t.replace('color: "#ffcf3f"','color: "#8a3a00"')
+t=base('waywallen'); t=sub(t,'"FONDOS"','"GENJUTSU"'); t=sub(t,'"Persona 5"','"Naruto"'); t=sub(t,'"@persona5"','"@naruto"'); t=sub(t,'Workshop P5','Workshop Naruto'); t=sub(t,"'persona 5'","'naruto'"); t=t.replace('color: "#ffcf3f"','color: "#8a3a00"')
 put('waywallen','Naruto Fondos','Genjutsu: cambia los fondos de Waywallen','Utilities',t,seal('幻','#6a2c91'))
 # --- lanzadores
 t=base('launchers'); t=sub(t,'"EQUIPO"','"INVOCACIÓN"'); put('launchers','Naruto Lanzadores','Invoca Steam, Heroic, Epic y compañía','Application Launchers',t,seal('召','#1d3557'))
