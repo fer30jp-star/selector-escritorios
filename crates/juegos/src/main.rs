@@ -411,7 +411,7 @@ fn launch(id: &str) -> Result<()> {
     }
     .with_context(|| format!("no encuentro «{id}»"))?;
     // Fuera del grupo de plasmashell: si no, al cambiar de escritorio se cerraría el juego.
-    let ok = Command::new("systemd-run").args(["--user", "--collect", "--quiet", "--"]).args(&cmd).status()?.success();
+    let ok = Command::new("systemd-run").args(["--user", "--collect", "--quiet", "--expand-environment=no", "--"]).args(&cmd).status()?.success();
     if !ok {
         bail!("no se pudo abrir «{id}»");
     }

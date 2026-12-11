@@ -12,6 +12,11 @@ PlasmoidItem {
     Plasmoid.onActivated: toggle()
     function toggle() { if (dash.item) dash.item.toggle(); else dash.active = true }
     Shell { id: sh }
+    Juegos { id: catalogo }
+    readonly property var fuente: catalogo
+    Loader { id: pantalla; active: false; sourceComponent: Component { JuegosPantalla { visualParent: root; datos: root.fuente } }
+        onLoaded: item.toggle() }
+    function juegos() { catalogo.load(); if (pantalla.item) pantalla.item.toggle(); else pantalla.active = true }
     Kicker.RootModel {
         id: apps
         autoPopulate: false
@@ -51,7 +56,7 @@ PlasmoidItem {
             function exec(c) { close(); sh.lanzar(c) }
             readonly property var entries: [
                 ["忍", "Aplicaciones", () => showRow(root.todas, "TODAS LAS TÉCNICAS")],
-                ["遊", "Juegos", () => showRow(root.category(/jueg|games/i), "JUEGOS")],
+                ["遊", "Juegos", () => { close(); root.juegos() }],
                 ["網", "Internet", () => showRow(root.category(/internet/i), "INTERNET")],
                 ["巻", "Archivos", () => exec("kioclient exec \"$HOME\"")],
                 ["影", "Terminal", () => exec("konsole")],

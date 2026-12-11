@@ -10,9 +10,9 @@ Escritorios completos e intercambiables: paneles, widgets, tema, cursor, ventana
 | `crates/escritorio` | Conmutador (`escritorio` sin argumentos muestra la ayuda) |
 | `crates/selector` | Pantalla para elegir, duplicar, renombrar y borrar escritorios |
 | `crates/juegos` | Reúne los juegos de Steam, Heroic, Lutris, Prism, Roblox y emuladores, y los lanza |
-| `plasmoides` | Widgets: `p5.*` (Persona 5) y `nar.*` (Naruto); `comun` son piezas compartidas |
+| `plasmoides` | Widgets: `p5.*` (Persona 5), `nar.*` (Naruto) y `esc.*` (sobrios); `derivar.py` genera los dos últimos; `comun*` son piezas compartidas |
 | `temas/*` | `gen.py` (colores, Plasma, ventanas, cursor…), `fondos.py` y `crear_perfil.py` |
-| `herramientas` | Vista previa en sesión virtual y edición de paneles |
+| `herramientas` | Vista previa en sesión virtual e `integrar.py`, que añade juegos, lanzadores y fondos a un escritorio |
 
 `./instalar.sh` compila e instala todo. Los fondos usan `wwrs` (proyecto aparte, WaywallenRS) y Waywallen.
 

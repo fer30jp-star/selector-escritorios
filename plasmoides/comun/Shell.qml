@@ -10,5 +10,5 @@ Item {
     }
     function q(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'" }
     function run(cmd, cb) { if (cbs[cmd] !== undefined) return; cbs[cmd] = cb || null; ds.connectSource(cmd) }
-    function lanzar(cmd) { run("systemd-run --user --collect --quiet -- sh -c " + q(cmd)) }
+    function lanzar(cmd) { run("systemd-run --user --collect --quiet --expand-environment=no -- sh -c " + q(cmd)) }
 }

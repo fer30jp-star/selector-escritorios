@@ -18,3 +18,5 @@ __pycache__/
 /plasmoides/nar.launchers/
 /plasmoides/nar.reloj/
 /plasmoides/nar.juegos/
+/plasmoides/esc.*/
+/plasmoides/*.menu/contents/ui/JuegosPantalla.qml
