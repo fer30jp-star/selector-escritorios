@@ -10,7 +10,7 @@ const ACT: &str = "@ACTIVIDAD@";
 const CASA: &str = "@CASA@";
 
 fn nuestro(plugin: &str) -> bool {
-    ["p5.", "nar.", "esc.", "cae."].iter().any(|p| plugin.starts_with(p))
+    ["p5.", "p3.", "nar.", "esc.", "cae."].iter().any(|p| plugin.starts_with(p))
 }
 
 /// Widgets ajenos que cualquier Plasma 6 trae y no guardan nada personal.

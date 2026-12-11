@@ -17,6 +17,6 @@ QtObject {
     readonly property var ejes: ["CPU", "GPU", "RAM", "VRAM", "Temp."]
     readonly property var barras: ["CPU", "GPU", "RAM", "VRAM"]
     readonly property string sonido: "barras"
-    readonly property var txt: ({sistema: "Sistema", radar: "Rendimiento", hud: "Sistema", musica: "Reproduciendo", tiempo: "Concentración", descanso: "Descanso", misiones: "Pendientes", plazo: "Próxima fecha", sinPlazo: "Sin fechas", silencio: "Nada sonando", acciones: "Acciones", sonido: "Sonido", notas: "Notas"})
+    readonly property var txt: ({sistema: "Sistema", radar: "Rendimiento", hud: "Sistema", musica: "Reproduciendo", tiempo: "Concentración", descanso: "Descanso", misiones: "Pendientes", plazo: "Próxima fecha", sinPlazo: "Sin fechas", silencio: "Nada sonando", acciones: "Acciones", sonido: "Sonido", notas: "Notas", recientes: "Jugados recientemente"})
     readonly property var rangos: [[0, "Cuarzo"], [50, "Amatista"], [200, "Zafiro"], [500, "Ópalo"], [1000, "Diamante"], [2000, "Constelación"]]
 }

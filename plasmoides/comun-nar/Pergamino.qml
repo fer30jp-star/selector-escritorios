@@ -9,7 +9,7 @@ Item {
         id: papel
         clip: true
         x: p.varilla*0.8; y: p.varilla*0.6; width: p.width-p.varilla*1.6; height: (p.height-p.varilla*1.2)*p.abierto
-        color: "#efe0bd"; border.color: "#b89a63"; border.width: 2
+        color: "#e0efe0bd"; border.color: "#b89a63"; border.width: 2
     }
     component Varilla: Item {
         width: p.width; height: p.varilla

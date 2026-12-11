@@ -110,9 +110,10 @@ PlasmoidItem {
                     }
                 }
                 MouseArea { anchors.fill: parent; onClicked: win.close() }
-                Rectangle { anchors.fill: parent; color: "#b0000000" }
+                Rectangle { anchors.fill: parent; color: "#70000000" }
                 Canvas {
                     id: bg
+                    opacity: 0.82
                     anchors.fill: parent
                     transform: Translate { x: -scr.slide*scr.width*0.5 }
                     onPaint: {

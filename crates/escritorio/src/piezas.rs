@@ -74,7 +74,7 @@ impl Perfil {
         format!("[Containments][{c}]")
     }
 
-    /// Estética del perfil, según su menú: p5, nar, cae o esc.
+    /// Estética del perfil, según su menú: p5, p3, nar, cae o esc.
     pub fn tema(&self) -> String {
         self.applets().iter().find_map(|a| a.plugin.strip_suffix(".menu")).unwrap_or("esc").to_string()
     }
@@ -115,7 +115,7 @@ impl Perfil {
         self.applets()
             .into_iter()
             .filter(|a| {
-                let ok = a.plugin.split_once('.').is_some_and(|(t, n)| matches!(t, "p5" | "nar" | "esc" | "cae") && n == base(pieza.id));
+                let ok = a.plugin.split_once('.').is_some_and(|(t, n)| matches!(t, "p5" | "p3" | "nar" | "esc" | "cae") && n == base(pieza.id));
                 ok && (base(pieza.id) != "sonido" || barras.contains(&a.cont) == en_barra)
             })
             .collect()

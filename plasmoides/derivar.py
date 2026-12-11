@@ -71,7 +71,7 @@ put('reloj','Naruto Reloj','Hora ninja y calendario','Date and Time',t)
 
 # ================================================================ versión sobria, para «original» y escritorios sin tema
 GRIS={'#f6f4ef':'#f2f4f8','#e60012':'#3f8cff','#0b0b0b':'#12141a','#1d1d1d':'#262b36','#8f000c':'#1f4f99','#ff4a58':'#7fb2ff','#9a9590':'#8b93a3','#ffcf3f':'#9cc4ff',
- '#4a4744':'#3a4150','#151515':'#1a1d25','#d80b0b0b':'#d812141a','#cc0b0b0b':'#cc12141a','#777':'#556','#e0080808':'#e80d0f14'}
+ '#4a4744':'#3a4150','#151515':'#1a1d25','#d80b0b0b':'#d812141a','#cc0b0b0b':'#cc12141a','#777':'#556','#9a080808':'#a00d0f14'}
 F=('Noto Sans','Noto Sans')
 neu=lambda p,f='main':base(p,f,GRIS,.66,F).replace('rotation: -2','rotation: 0')
 svg=lambda x:f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="96" height="96"><g fill="none" stroke="#f2f4f8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">{x}</g></svg>'
@@ -88,7 +88,7 @@ pantalla(t,'esc'); put('juegos','Juegos','Todos tus juegos, por tienda','Applica
 
 # ================================================================ Caelestia: los colores salen de Pal, así sirven para claro y oscuro
 PAL={'#f6f4ef':'Pal.texto','#e60012':'Pal.cont','#0b0b0b':'Pal.tarjeta2','#1d1d1d':'Pal.tarjeta','#8f000c':'Pal.cont','#ff4a58':'Pal.primario','#9a9590':'Pal.suave','#777':'Pal.trazo','#ffcf3f':'Pal.ambar',
- '#4a4744':'Pal.trazo','#151515':'Pal.tarjeta2','#d80b0b0b':'Qt.alpha(Pal.fondo, 0.88)','#cc0b0b0b':'Qt.alpha(Pal.fondo, 0.85)','#e0080808':'Qt.alpha(Pal.fondo, 0.8)'}
+ '#4a4744':'Pal.trazo','#151515':'Pal.tarjeta2','#d80b0b0b':'Qt.alpha(Pal.fondo, 0.88)','#cc0b0b0b':'Qt.alpha(Pal.fondo, 0.85)','#9a080808':'Qt.alpha(Pal.fondo, 0.55)'}
 def cris(p,f='main'):
     t=open(f'p5.{p}/contents/ui/{f}.qml').read()
     t=re.sub(r'"(#[0-9a-f]+)"',lambda m:PAL.get(m[1],m[0]),t)
@@ -113,3 +113,33 @@ t=sub(t,'height: 42*scr.u; color: g.cur','height: 42*scr.u; bottomLeftRadius: 18
 t=sub(t,'x: -6*scr.u; y: 6*scr.u; width: st','x: 8*scr.u; y: 8*scr.u; width: st')
 t2=icono(cris('juegos')); t2=sub(t2,'Layout.minimumWidth: height; Layout.preferredWidth: height','readonly property bool vert: Plasmoid.formFactor === 3\n        Layout.minimumWidth: vert ? 0 : height; Layout.preferredWidth: vert ? -1 : height; Layout.minimumHeight: vert ? width : 0; Layout.preferredHeight: vert ? width : -1')
 pantalla(t,'cae'); put('juegos','Juegos (Caelestia)','Todos tus juegos, por tienda','Application Launchers',t2,svg('<path d="M14 14h20c7 0 10 20 5 21-4 1-6-6-9-6H18c-3 0-5 7-9 6-5-1-2-21 5-21z"/><path d="M16 19v6M13 22h6M31 20v.1M34 24v.1"/>'),'cae')
+
+# ================================================================ Persona 3: el mismo diseño en azul de medianoche, cian y luz de luna
+P3={'#f6f4ef':'#eaf6ff','#e60012':'#1e9bff','#0b0b0b':'#06102a','#1d1d1d':'#13265a','#8f000c':'#0a4fa8','#ff4a58':'#5cc8ff','#9a9590':'#8aa0c4','#77736e':'#6d7fa6',
+ '#3a3a3a':'#22345e','#101010':'#0a1634','#e6161616':'#e60c1a3c','#4a4744':'#2e4170','#151515':'#0c1a3c','#d80b0b0b':'#d806102a','#cc0b0b0b':'#cc06102a','#777':'#6d7fa6',
+ '#ffcf3f':'#fff0a0','#ff1f3d':'#40b8ff','#ff2a3a':'#3db8ff','#2a2a2a':'#1a3170','#9a080808':'#9a040c22','#e2601f':'#2f8fe0','#c04f00':'#1f6fc0','#b8400f':'#1a5fb0','#ff7a00':'#5ce1ff','#e06000':'#1e9bff'}
+F3=('Barlow Condensed','Barlow Semi Condensed')
+def p3(p,f='main'):
+    t=base(p,f,P3,.95,F3).replace('rgba(230,0,18,','rgba(30,155,255,')
+    return t
+def icono3(p): return re.sub(r'"(#[0-9a-fA-F]{3,6})"',lambda m:'"'+P3.get(m[1].lower(),m[1])+'"',open(f'p5.{p}/contents/ui/icono.svg').read())
+t=p3('waywallen')
+for a,b in (('"Persona 5"','"Persona 3"'),('"@persona5"','"@persona3"'),('Workshop P5','Workshop P3'),("'persona 5'","'persona 3'")): t=sub(t,a,b)
+put('waywallen','Persona 3 Fondos','Cambia los fondos de Waywallen','Utilities',t,icono3('waywallen'),'p3')
+put('launchers','Persona 3 Lanzadores','Steam, Heroic, Epic y compañía','Application Launchers',p3('launchers'),icono3('launchers'),'p3')
+t=p3('juegos','JuegosPantalla')
+# en vez de puntos rojos de cómic, burbujas que suben
+t=sub(t,'c.fillStyle = "rgba(30,155,255,.35)"','c.strokeStyle = "rgba(92,225,255,.35)"; c.lineWidth = 2*scr.u')
+t=re.sub(r'for \(let j = 0; j < 30; j\+\+\)[^\n]*\n',r'for (let i = 0; i < 46; i++) { const x = ((i*397)%1000)/1000*w, y = h*(.25+((i*613)%1000)/1000*.75), r = (4+(i*7)%22)*scr.u; c.beginPath(); c.arc(x, y, r, 0, 6.3); c.stroke() }\n',t,count=1)
+pantalla(t,'p3'); put('juegos','Persona 3 Juegos','Todos tus juegos, por tienda','Application Launchers',p3('juegos'),icono3('juegos'),'p3')
+put('reloj','Persona 3 Reloj','Hora, fecha y calendario','Date and Time',p3('reloj'),None,'p3')
+put('calendario','Persona 3 Calendario','Fecha, hora y tus plazos','Date and Time',p3('calendario'),None,'p3')
+t=p3('menu'); t=sub(t,'text: "PHANTOM"','text: "MEMENTO MORI"')
+# la luna en vez de las estrellas
+t=re.sub(r' *for \(const \[x, y, r, k\] of \[\[\.47[^\n]*\n','''                        c.fillStyle = "#fff0a0"; c.beginPath(); c.arc(.47*w, .16*h, 120*scr.u, 0, 6.3); c.fill()
+                        c.fillStyle = "#06102a"; c.beginPath(); c.arc(.47*w+46*scr.u, .16*h-22*scr.u, 104*scr.u, 0, 6.3); c.fill()
+                        c.strokeStyle = "rgba(92,225,255,.4)"; c.lineWidth = 2*scr.u
+                        for (let i = 0; i < 28; i++) { c.beginPath(); c.arc(((i*397)%1000)/1000*w*.6, h*(.3+((i*613)%1000)/1000*.7), (5+(i*7)%20)*scr.u, 0, 6.3); c.stroke() }
+''',t,count=1)
+assert 'MEMENTO' in t and '#fff0a0' in t
+put('menu','Persona 3 Menú','Menú a pantalla completa','Application Launchers',t,icono3('menu'),'p3')

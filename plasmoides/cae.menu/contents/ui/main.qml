@@ -81,14 +81,14 @@ PlasmoidItem {
                 property real slide: 0
                 NumberAnimation { id: intro; target: scr; property: "slide"; from: 1; to: 0; duration: 340; easing.type: Easing.OutCubic }
                 MouseArea { anchors.fill: parent; onClicked: win.close() }
-                Rectangle { anchors.fill: parent; color: Pal.velo; opacity: 1-scr.slide }
+                Rectangle { anchors.fill: parent; color: Pal.velo; opacity: (1-scr.slide)*0.6 }
                 Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom; anchors.bottomMargin: 40-scr.slide*760*scr.u
                     width: 920; height: 720
                     scale: scr.u; transformOrigin: Item.Bottom
                     MouseArea { anchors.fill: parent }
-                    Rectangle { anchors.fill: parent; radius: 34; color: Pal.fondo; opacity: 0.82 }
+                    Rectangle { anchors.fill: parent; radius: 34; color: Pal.fondo; opacity: 0.68 }
                     Vidrio { anchors.fill: parent; radius: 34; color: "transparent" }
                     // accesos
                     Row {

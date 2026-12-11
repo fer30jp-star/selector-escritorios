@@ -22,6 +22,7 @@ __pycache__/
 /plasmoides/*.menu/contents/ui/JuegosPantalla.qml
 /plasmoides/cae.*/
 !/plasmoides/cae.menu/
+!/plasmoides/cae.apps/
 !/plasmoides/cae.reloj/
 !/plasmoides/cae.tablero/
 !/plasmoides/cae.espacios/
@@ -41,6 +42,7 @@ __pycache__/
 /plasmoides/p5.misiones/
 /plasmoides/p5.acciones/
 /plasmoides/p5.notas/
+/plasmoides/p5.recientes/
 /plasmoides/nar.corredor/
 /plasmoides/nar.sistema/
 /plasmoides/nar.radar/
@@ -50,6 +52,7 @@ __pycache__/
 /plasmoides/nar.plazo/
 /plasmoides/nar.acciones/
 /plasmoides/nar.notas/
+/plasmoides/nar.recientes/
 /plasmoides/*/contents/ui/Acciones.qml
 /plasmoides/*/contents/ui/Barra.qml
 /plasmoides/*/contents/ui/Datos.qml
@@ -63,3 +66,6 @@ __pycache__/
 /plasmoides/nar.sonido/
 /plasmoides/*/contents/ui/Espectro.qml
 dist/
+
+# Persona 3: todo lo genera derivar.py y widgets.py
+/plasmoides/p3.*/

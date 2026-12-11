@@ -44,6 +44,8 @@ fr=lambda s,p,lay,b,m=None:s.frame(p,lay,b,W=W,Hh=Hh,margins=m)
 V3=('','solid/','translucent/')
 for f in ('dialogs/background','widgets/background'):
     s=Svg(); fr(s,'',scroll(),(16,18,16,18),(18,22,18,22)); s.save(*[D+x+f+'.svgz' for x in V3])
+# en los globos el papel deja ver un poco lo de detrás
+s=Svg(); fr(s,'',[(c,.86 if c in (PAP,PAP2) else a,qq) for c,a,qq in scroll()],(16,18,16,18),(18,22,18,22)); s.save(*[D+x+'dialogs/background.svgz' for x in ('','translucent/')])
 s=Svg(); fr(s,'',scroll(),(16,18,16,18),(18,22,18,22)); s.save(D+'widgets/translucentbackground.svgz')
 s=Svg(); fr(s,'',[('#4a2a14',1,r(0)),(CRM,1,r(2)),(PAP2,1,r(3)),(CRM,1,r(4))],(8,8,8,8),(10,8,10,8)); s.save(*[D+x+'widgets/tooltip.svgz' for x in V3])
 # paneles: el papel corre en horizontal (arriba/abajo) o en vertical (lados)

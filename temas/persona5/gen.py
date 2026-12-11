@@ -43,7 +43,9 @@ w(D+'metadata.json',json.dumps({"KPlugin":{"Id":"Persona5","Name":"Persona 5","A
 w(D+'colors',c)
 # diálogos y popups: marco blanco inclinado, filo rojo, negro dentro
 dlg=[(WHT,1,q(2,7, 0,0, 5,0, 0,5)),(RED,1,q(4,10, 3,3, 8,3, 3,8)),(BLK,1,q(7,11, 5,6, 9,5, 5,10))]
-s=Svg(); s.frame('',dlg,(14,14,14,14),margins=(14,14,14,14)); s.save(*[D+x+'dialogs/background.svgz' for x in ('','solid/','translucent/')])
+s=Svg(); s.frame('',dlg,(14,14,14,14),margins=(14,14,14,14)); s.save(D+'solid/dialogs/background.svgz')
+# en los globos el negro deja ver un poco lo de detrás
+s=Svg(); s.frame('',dlg[:2]+[(BLK,.84,dlg[2][2])],(14,14,14,14),margins=(14,14,14,14)); s.save(*[D+x+'dialogs/background.svgz' for x in ('','translucent/')])
 s=Svg(); s.frame('',dlg,(14,14,14,14),margins=(14,14,14,14)); s.save(*[D+x+'widgets/background.svgz' for x in ('','solid/','translucent/')],D+'widgets/translucentbackground.svgz')
 s=Svg(); s.frame('',[(WHT,1,q(3,0,0,3,4,0,0,2)),(BLK,1,q(5,2,2,5,6,2,2,4))],(9,9,9,9),margins=(10,9,10,9)); s.save(*[D+x+'widgets/tooltip.svgz' for x in ('','solid/','translucent/')])
 # paneles: lámina negra con filo rojo y borde blanco, bordes en diagonal

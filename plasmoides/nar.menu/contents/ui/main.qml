@@ -110,7 +110,7 @@ PlasmoidItem {
                     }
                 }
                 MouseArea { anchors.fill: parent; onClicked: win.close() }
-                Rectangle { anchors.fill: parent; color: "#d8140c07" }
+                Rectangle { anchors.fill: parent; color: "#90140c07" }
                 // sello de invocación
                 Item {
                     id: sello

@@ -46,9 +46,10 @@ Kicker.DashboardWindow {
             }
         }
         MouseArea { anchors.fill: parent; onClicked: win.close() }
-        Rectangle { anchors.fill: parent; color: "#e0080808" }
+        Rectangle { anchors.fill: parent; color: "#9a080808" }
         Canvas {
             anchors.fill: parent
+            opacity: 0.85
             transform: Translate { x: scr.slide*scr.width*0.4 }
             onPaint: {
                 const c = getContext("2d"), w = width, h = height; c.reset()

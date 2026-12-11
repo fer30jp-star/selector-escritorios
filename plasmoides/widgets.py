@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera los widgets de `base/` en las tres estéticas (p5, nar, esc), cada uno con su página de ajustes."""
+"""Genera los widgets de `base/` en todas las estéticas (p5, p3, nar, esc, cae), cada uno con su página de ajustes."""
 import os, re, json, html
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 B=lambda d,l:('Bool',d,l); I=lambda d,l,a,b:('Int',d,l,a,b); C=lambda d,l,*o:('String',d,l,o)
@@ -18,10 +18,11 @@ W={ # id: nombre, descripción, icono, categoría, ajustes
  'misiones':('Misiones','Tus pendientes con rango y experiencia','view-task','Utilities',MARCO),
  'acciones':('Acciones rápidas','Botones para bloquear, capturar, silenciar y más','system-run','Utilities',{'columnas':I(4,'Columnas',1,12),**{k:B(True,n) for k,n in AC},**MARCO}),
  'sonido':('Barra de sonido','Lo que suena, en vivo, y el volumen','audio-volume-high','Multimedia',{'estilo':C('auto','Forma',('auto','La del tema'),('barras','Barras'),('espejo','Espejo'),('onda','Onda'),('circulo','Círculo'),('puntos','Puntos (ecualizador)'),('volumen','Solo volumen')),'barras':I(32,'Número de barras',4,48),'fuerza':I(100,'Sensibilidad (%)',20,300),'degradado':B(True,'Dos colores'),'volumen':B(True,'Mostrar control de volumen (escritorio)'),'ancho':I(180,'Largo en la barra de tareas (px)',40,800),**MARCO}),
+ 'recientes':('Jugados recientemente','Tus últimos juegos, con pestañas para cambiar y jugar de un clic','applications-games','Fun and Games',{'cuantos':I(6,'Juegos en las pestañas',2,10),**MARCO}),
  'notas':('Notas','Un cuaderno a mano en el escritorio','knotes','Utilities',{'letra':I(20,'Tamaño de letra',10,48),**MARCO,'texto':('Oculto','','')}),
 }
 MENU={k:B(True,'Mostrar '+n) for k,n in (('juegos','Juegos'),('internet','Internet'),('archivos','Archivos'),('comandos','la página de comandos'),('fondos','Fondos'),('ajustes','Ajustes'))}|{k:B(True,'Comando: '+n) for k,n in AC if k in 'bloquear captura silencio noche ventanas terminal monitor personalizar'.split()}
-TEMAS={'p5':'Persona 5','nar':'Naruto','esc':'Sobrio','cae':'Caelestia'}
+TEMAS={'p5':'Persona 5','p3':'Persona 3','nar':'Naruto','esc':'Sobrio','cae':'Caelestia'}
 CAB='''import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC
@@ -55,6 +56,7 @@ def ajustes(d,cfg):
             m=json.dumps([{'v':v,'t':t} for v,t in c[3]],ensure_ascii=False)
             b+=f'        QQC.ComboBox {{ id: c_{k}; property string valor; Kirigami.FormData.label: "{c[2]}:"; textRole: "t"; valueRole: "v"; model: {m}; onActivated: valor = currentValue; onValorChanged: currentIndex = Math.max(0, indexOfValue(valor)); Component.onCompleted: currentIndex = Math.max(0, indexOfValue(valor)) }}\n'
     wr(d+'ui/Ajustes.qml',f'import QtQuick\nimport QtQuick.Controls as QQC\nimport org.kde.kirigami as Kirigami\nimport org.kde.kcmutils as KCM\n\nKCM.SimpleKCM {{\n{a}    Kirigami.FormLayout {{\n{b}    }}\n}}\n')
+ajustes('cae.apps/contents/',{'cuantas':I(8,'Apps en la barra',1,20)})
 ajustes('cae.tablero/contents/',{'marco':B(True,'Marco de cristal alrededor de la pantalla'),'grosor':I(10,'Grosor del marco (px)',2,40),'radio':I(26,'Redondeo de las esquinas (px)',0,80),'arriba':B(True,'Bajar al llevar el ratón al borde de arriba')})
 for p,tn in TEMAS.items():
     if p!='esc': ajustes(f'{p}.menu/contents/',MENU)

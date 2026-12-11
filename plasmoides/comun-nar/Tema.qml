@@ -17,6 +17,6 @@ QtObject {
     readonly property var ejes: ["NINJUTSU", "GENJUTSU", "TAIJUTSU", "CHAKRA", "RESISTENCIA"]
     readonly property var barras: ["NINJUTSU · CPU", "GENJUTSU · GPU", "CHAKRA · RAM", "SELLOS · VRAM"]
     readonly property string sonido: "circulo"
-    readonly property var txt: ({sistema: "FICHA NINJA", radar: "HABILIDADES", hud: "BYAKUGAN", musica: "ICHIRAKU RADIO", tiempo: "MODO SABIO", descanso: "DESCANSO", misiones: "MISIONES", plazo: "EXAMEN NINJA", sinPlazo: "SIN EXÁMENES", silencio: "SIN MÚSICA", acciones: "JUTSUS", sonido: "CHAKRA SONORO", notas: "ROLLO SECRETO"})
+    readonly property var txt: ({sistema: "FICHA NINJA", radar: "HABILIDADES", hud: "BYAKUGAN", musica: "ICHIRAKU RADIO", tiempo: "MODO SABIO", descanso: "DESCANSO", misiones: "MISIONES", plazo: "EXAMEN NINJA", sinPlazo: "SIN EXÁMENES", silencio: "SIN MÚSICA", acciones: "JUTSUS", sonido: "CHAKRA SONORO", notas: "ROLLO SECRETO", recientes: "ÚLTIMAS MISIONES"})
     readonly property var rangos: [[0, "Novato"], [50, "Ladrón"], [200, "Comodín"], [500, "As"], [1000, "Fantasma"], [2000, "Leyenda"]]
 }

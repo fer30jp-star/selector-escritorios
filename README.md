@@ -21,8 +21,8 @@ Para quitarlo: `./desinstalar.sh`.
 | `crates/selector` | Pantalla para elegir, duplicar, renombrar y borrar escritorios |
 | `crates/sonido` | Niveles de lo que suena para la barra de sonido; solo corre mientras se ve |
 | `crates/juegos` | Reúne los juegos de Steam, Heroic, Lutris, Prism, Roblox y emuladores, y los lanza |
-| `plasmoides` | Widgets: `p5.*` (Persona 5), `nar.*` (Naruto), `cae.*` (Caelestia, claro y oscuro) y `esc.*` (sobrios); `derivar.py` genera los dos últimos; `comun*` son piezas compartidas |
-| `plasmoides/base` | Un solo código por widget; `widgets.py` lo genera en las cuatro estéticas con su página de ajustes |
+| `plasmoides` | Widgets: `p5.*` (Persona 5), `p3.*` (Persona 3), `nar.*` (Naruto), `cae.*` (Caelestia, claro y oscuro) y `esc.*` (sobrios); `derivar.py` genera p3, cae y esc; `comun*` son piezas compartidas |
+| `plasmoides/base` | Un solo código por widget; `widgets.py` lo genera en las cinco estéticas con su página de ajustes |
 | `perfiles` | Escritorios listos para compartir |
 | `temas/*` | `gen.py` (colores, Plasma, ventanas, cursor…), `fondos.py` y `crear_perfil.py` |
 | `herramientas` | Vista previa en sesión virtual e `integrar.py`, que añade juegos, lanzadores y fondos a un escritorio |

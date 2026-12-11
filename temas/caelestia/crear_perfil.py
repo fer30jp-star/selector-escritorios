@@ -3,6 +3,7 @@
 import os, re, shutil, sys, json, subprocess
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../herramientas'))
 from editar_paneles import *
+from barra_apps import aplicar
 H=os.path.expanduser('~'); R=H+'/.local/share/escritorios/'; O=R+'persona5/'
 en_uso=open(R+'actual').read().strip()
 C=lambda c:f'[Containments][{c}]'
@@ -39,6 +40,7 @@ def crear(perfil,N,titulo,desc,acento,iconos,fondo):
         put(s,C(c),'location','4'); put(s,C(c),'formfactor','2'); v=f'[PlasmaViews][Panel {c}]'
         for k,x in (('panelVisibility','1'),('floating','1'),('alignment','132'),('panelLengthMode','1')): put(sh,v,k,x)
         put(sh,v+'[Defaults]','thickness','54')
+    aplicar(s,sh) # barra izquierda oculta y «Apps» a la derecha
     wr('plasmashellrc',dump(sh))
     # ---- escritorio principal
     cal=next((c,a) for c,a,p in applets(s) if p=='p5.calendario'); d=cal[0]; g=''

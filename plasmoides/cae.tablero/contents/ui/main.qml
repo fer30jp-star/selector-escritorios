@@ -30,21 +30,28 @@ PlasmoidItem {
 
     // ---------------- marco de la pantalla
     readonly property var pantalla: Qt.application.screens.find(s => s.name === root.Screen.name) || null
+    // Al arrancar Plasma el panel aún no sabe su monitor: las ventanas se crean cuando lleva un rato quieto
+    property bool listo: false
+    onPantallaChanged: { listo = false; asienta.restart() }
+    Timer { id: asienta; interval: 1500; running: true; onTriggered: root.listo = !!root.Window.window && root.pantalla !== null }
     readonly property rect geo: pantalla ? Qt.rect(pantalla.virtualX, pantalla.virtualY, pantalla.width, pantalla.height) : Qt.rect(0, 0, 0, 0)
     Loader {
-        active: root.enBarra && cfg.marco && root.pantalla !== null
+        active: root.enBarra && cfg.marco && root.listo
         sourceComponent: Window {
             id: mw
-            screen: root.pantalla
-            width: 100; height: 100; color: "transparent"; visible: true
+            width: 100; height: 100; color: "transparent"; visible: false
+            // layer-shell no usa el monitor de la ventana: se le da el del panel (si no, todo cae en el primer monitor)
+            Component.onCompleted: { screen = root.pantalla; const q = root.Window.window ? root.Window.window.screenToFollow : null; if (q) LayerShell.Window.screen = q; visible = true }
             flags: Qt.FramelessWindowHint | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus
             LayerShell.Window.scope: "caelestia-marco"
+            LayerShell.Window.screenConfiguration: LayerShell.Window.ScreenFromQWindow
             LayerShell.Window.layer: LayerShell.Window.LayerBottom
             LayerShell.Window.anchors: LayerShell.Window.AnchorTop | LayerShell.Window.AnchorBottom | LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorRight
             LayerShell.Window.exclusionZone: 0 // ocupa lo que deja libre la barra
             LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityNone
             readonly property real g: cfg.grosor
-            readonly property int lado: Plasmoid.location
+            // Si la barra se oculta sola no reserva espacio: entonces el marco también se cierra por su lado
+            readonly property int lado: (width < root.geo.width || height < root.geo.height) ? Plasmoid.location : -1
             readonly property real x0: lado === PlasmaCore.Types.LeftEdge ? 0 : g
             readonly property real x1: width-(lado === PlasmaCore.Types.RightEdge ? 0 : g)
             readonly property real y0: lado === PlasmaCore.Types.TopEdge ? 0 : g
@@ -69,13 +76,15 @@ PlasmoidItem {
 
     // ---------------- panel que baja desde arriba
     Loader {
-        active: root.enBarra && cfg.arriba && root.pantalla !== null
+        active: root.enBarra && cfg.arriba && root.listo
         sourceComponent: Window {
             id: tira
-            screen: root.pantalla
-            width: 520; height: 3; color: "transparent"; visible: true
+            width: 520; height: 3; color: "transparent"; visible: false
+            // layer-shell no usa el monitor de la ventana: se le da el del panel (si no, todo cae en el primer monitor)
+            Component.onCompleted: { screen = root.pantalla; const q = root.Window.window ? root.Window.window.screenToFollow : null; if (q) LayerShell.Window.screen = q; visible = true }
             flags: Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus
             LayerShell.Window.scope: "caelestia-borde"
+            LayerShell.Window.screenConfiguration: LayerShell.Window.ScreenFromQWindow
             LayerShell.Window.layer: LayerShell.Window.LayerTop
             LayerShell.Window.anchors: LayerShell.Window.AnchorTop
             LayerShell.Window.exclusionZone: -1
