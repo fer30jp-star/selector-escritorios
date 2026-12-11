@@ -21,7 +21,7 @@ w(S+'/color-schemes/Naruto.colors',scheme({'Window':d('#211a15','#2b221b'),'View
 l=lambda a,b:cs(a,b,INK,'#7a6448','#b54f00','#a8480a','#3f7a2a')
 D=S+'/plasma/desktoptheme/Naruto/'
 w(D+'colors',scheme({'Window':l(PAP,PAP2),'View':l(CRM,PAP),'Button':l(PAP2,'#cdb880'),'Selection':sel,'Tooltip':l(CRM,PAP),'Complementary':d('#211a15','#2b221b'),'Header':l(PAP,PAP2)},WM))
-w(D+'metadata.json',json.dumps({"KPlugin":{"Id":"Naruto","Name":"Naruto","Authors":[{"Name":"fernandoj"}],"License":"GPL","Version":"1.0"},"X-Plasma-API":"5.0"}))
+w(D+'metadata.json',json.dumps({"KPlugin":{"Id":"Naruto","Name":"Naruto","Authors":[{"Name":"Selector de escritorios"}],"License":"GPL","Version":"1.0"},"X-Plasma-API":"5.0"}))
 r=lambda a,b=None,c=None,e=None:(lambda t,ri,bo,le:q(le,t,ri,t,ri,bo,le,bo))(a,a if b is None else b,a if c is None else c,a if e is None else e) # margen arriba, derecha, abajo, izquierda
 Hh,W=80,160
 # pergamino: varillas de madera arriba y abajo, papel en medio
@@ -131,7 +131,7 @@ for i in range(8): k+=sec(f'Color{i}',pal[i])+sec(f'Color{i}Intense',inten[i])
 w(S+'/konsole/Naruto.colorscheme',k+'[General]\nDescription=Naruto\nOpacity=0.92\nBlur=true\n')
 w(S+'/konsole/Naruto.profile','[Appearance]\nColorScheme=Naruto\n\n[General]\nName=Naruto\nParent=FALLBACK/\n')
 L=S+'/plasma/look-and-feel/Naruto/'
-w(L+'metadata.json',json.dumps({"KPackageStructure":"Plasma/LookAndFeel","KPlugin":{"Id":"Naruto","Name":"Naruto","Authors":[{"Name":"fernandoj"}],"License":"GPL","Version":"1.0"},"X-Plasma-APIVersion":"2"}))
+w(L+'metadata.json',json.dumps({"KPackageStructure":"Plasma/LookAndFeel","KPlugin":{"Id":"Naruto","Name":"Naruto","Authors":[{"Name":"Selector de escritorios"}],"License":"GPL","Version":"1.0"},"X-Plasma-APIVersion":"2"}))
 w(L+'contents/defaults','[kdeglobals][General]\nColorScheme=Naruto\n\n[plasmarc][Theme]\nname=Naruto\n\n[kcminputrc][Mouse]\ncursorTheme=Naruto-cursors\n\n[kwinrc][org.kde.kdecoration2]\nlibrary=org.kde.kwin.aurorae.v2\ntheme=__aurorae__svg__Naruto\n\n[KSplash]\nTheme=Naruto\n')
 w(L+'contents/splash/Splash.qml','''import QtQuick
 Rectangle {

@@ -48,22 +48,39 @@ PlasmoidItem {
             property bool listing: false
             property int row: root.todas
             property string titulo: "TODAS LAS TÉCNICAS"
-            onVisibleChanged: if (visible) { sel = 0; listing = false; row = root.todas; titulo = "TODAS LAS TÉCNICAS"; keys.text = ""; intro.restart() }
+            onVisibleChanged: if (visible) { sel = 0; pagina = 0; listing = false; row = root.todas; titulo = "TODAS LAS TÉCNICAS"; keys.text = ""; intro.restart() }
             onActiveChanged: if (!active && visible) close()
             onKeyEscapePressed: back()
-            function back() { if (listing || keys.text) { listing = false; keys.text = "" } else close() }
+            function back() { if (listing || keys.text) { listing = false; keys.text = "" } else if (pagina) irA(0); else close() }
             function showRow(r, t) { row = r; titulo = t; keys.text = ""; listing = true; grid.currentIndex = 0; desenrollar.restart() }
+            property int pagina: 0
+            function irA(n) { sel = 0; pagina = n }
+            function accion(k) { const a = acciones.lista.find(x => x[0] === k); exec(a[3]) }
+            readonly property var cfg: Plasmoid.configuration
+            readonly property Acciones acciones: Acciones {}
+            readonly property var entries: (pagina ? comandos : principal).filter(e => !e[3] || cfg[e[3]] !== false)
             function exec(c) { close(); sh.lanzar(c) }
-            readonly property var entries: [
+            readonly property var principal: [
                 ["忍", "Aplicaciones", () => showRow(root.todas, "TODAS LAS TÉCNICAS")],
-                ["遊", "Juegos", () => { close(); root.juegos() }],
-                ["網", "Internet", () => showRow(root.category(/internet/i), "INTERNET")],
-                ["巻", "Archivos", () => exec("kioclient exec \"$HOME\"")],
-                ["影", "Terminal", () => exec("konsole")],
-                ["幻", "Fondos", () => exec("$HOME/.local/bin/wwrs pick")],
-                ["印", "Ajustes", () => exec("systemsettings")],
+                ["遊", "Juegos", () => { close(); root.juegos() }, "juegos"],
+                ["網", "Internet", () => showRow(root.category(/internet/i), "INTERNET"), "internet"],
+                ["巻", "Archivos", () => exec("kioclient exec \"$HOME\""), "archivos"],
+                ["術", "Jutsus", () => irA(1), "comandos"],
+                ["幻", "Fondos", () => exec("$HOME/.local/bin/wwrs pick"), "fondos"],
+                ["印", "Ajustes", () => exec("systemsettings"), "ajustes"],
                 ["里", "Cambiar de aldea", () => exec("$HOME/.local/bin/selector-escritorios")],
                 ["眠", "Salir", () => exec("qdbus org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt.promptAll")]
+            ]
+            readonly property var comandos: [
+                ["戻", "Volver", () => irA(0)],
+                ["封", "Bloquear", () => accion("bloquear"), "bloquear"],
+                ["写", "Captura", () => accion("captura"), "captura"],
+                ["静", "Silenciar", () => accion("silencio"), "silencio"],
+                ["夜", "Luz nocturna", () => accion("noche"), "noche"],
+                ["眼", "Ventanas", () => accion("ventanas"), "ventanas"],
+                ["影", "Terminal", () => accion("terminal"), "terminal"],
+                ["身", "Monitor", () => accion("monitor"), "monitor"],
+                ["変", "Personalizar", () => accion("personalizar"), "personalizar"]
             ]
             mainItem: Item {
                 id: scr
@@ -116,20 +133,20 @@ PlasmoidItem {
                     Rectangle { anchors.centerIn: parent; width: sello.width*0.44; height: width; radius: width/2; color: "#f7ecd2"; border.color: "#241a12"; border.width: 6*scr.u
                         Espiral { anchors.fill: parent; anchors.margins: 16*scr.u; color: "#e06000"; RotationAnimator on rotation { running: win.visible; from: 360; to: 0; duration: 14000; loops: Animation.Infinite } }
                         Rectangle { anchors.centerIn: parent; width: lab.implicitWidth+50*scr.u; height: 66*scr.u; color: "#241a12"; radius: 6
-                            T { id: lab; anchors.centerIn: parent; text: win.entries[win.sel][1].toUpperCase(); font.pixelSize: 30*scr.u; color: "#ffb25e" } } }
+                            T { id: lab; anchors.centerIn: parent; text: (win.entries[win.sel] || ["", ""])[1].toUpperCase(); font.pixelSize: 30*scr.u; color: "#ffb25e" } } }
                     Repeater {
                         model: win.entries.length
                         Item {
                             id: en
                             required property int index
                             readonly property bool cur: win.sel === index && !win.listing
-                            readonly property real a: (index*40+scr.giro)*Math.PI/180
+                            readonly property real a: (index*360/win.entries.length+scr.giro)*Math.PI/180
                             width: 138*scr.u; height: width
                             x: sello.r+sello.r*0.68*Math.sin(a)-width/2; y: sello.r-sello.r*0.68*Math.cos(a)-height/2
                             scale: cur ? 1.22 : 1; z: cur ? 5 : 0
                             Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutBack } }
                             Rectangle { anchors.fill: parent; radius: width/2; color: en.cur ? "#e06000" : "#efe0bd"; border.color: en.cur ? "#f7ecd2" : "#6b3a1e"; border.width: 5*scr.u }
-                            T { anchors.centerIn: parent; text: win.entries[en.index][0]; font.family: "Yuji Boku"; font.pixelSize: 84*scr.u; color: en.cur ? "#f7ecd2" : "#241a12" }
+                            T { anchors.centerIn: parent; text: (win.entries[en.index] || [""])[0]; font.family: "Yuji Boku"; font.pixelSize: 84*scr.u; color: en.cur ? "#f7ecd2" : "#241a12" }
                             MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onPositionChanged: { win.sel = en.index; win.listing = false } onClicked: win.entries[en.index][2]() }
                         }
                     }

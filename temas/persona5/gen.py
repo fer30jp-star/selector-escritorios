@@ -39,7 +39,7 @@ import sys; sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__fil
 from comun import Svg
 D=S+'/plasma/desktoptheme/Persona5/'
 q=lambda *v:[(v[0],v[1]),(v[2],v[3]),(v[4],v[5]),(v[6],v[7])]
-w(D+'metadata.json',json.dumps({"KPlugin":{"Id":"Persona5","Name":"Persona 5","Authors":[{"Name":"fernandoj"}],"License":"GPL","Version":"1.0"},"X-Plasma-API":"5.0"}))
+w(D+'metadata.json',json.dumps({"KPlugin":{"Id":"Persona5","Name":"Persona 5","Authors":[{"Name":"Selector de escritorios"}],"License":"GPL","Version":"1.0"},"X-Plasma-API":"5.0"}))
 w(D+'colors',c)
 # diálogos y popups: marco blanco inclinado, filo rojo, negro dentro
 dlg=[(WHT,1,q(2,7, 0,0, 5,0, 0,5)),(RED,1,q(4,10, 3,3, 8,3, 3,8)),(BLK,1,q(7,11, 5,6, 9,5, 5,10))]
@@ -199,7 +199,7 @@ w(S+'/konsole/Persona5.profile','[Appearance]\nColorScheme=Persona5\n\n[General]
 
 # ---------------------------------------------------------------- splash
 L=S+'/plasma/look-and-feel/Persona5/'
-w(L+'metadata.json',json.dumps({"KPackageStructure":"Plasma/LookAndFeel","KPlugin":{"Id":"Persona5","Name":"Persona 5","Authors":[{"Name":"fernandoj"}],"License":"GPL","Version":"1.0"},"X-Plasma-APIVersion":"2"}))
+w(L+'metadata.json',json.dumps({"KPackageStructure":"Plasma/LookAndFeel","KPlugin":{"Id":"Persona5","Name":"Persona 5","Authors":[{"Name":"Selector de escritorios"}],"License":"GPL","Version":"1.0"},"X-Plasma-APIVersion":"2"}))
 w(L+'contents/defaults','[kdeglobals][General]\nColorScheme=Persona5\n\n[kdeglobals][Icons]\nTheme=Tela-circle-black-light\n\n[plasmarc][Theme]\nname=Persona5\n\n[kcminputrc][Mouse]\ncursorTheme=Persona5-cursors\n\n[kwinrc][org.kde.kdecoration2]\nlibrary=org.kde.kwin.aurorae.v2\ntheme=__aurorae__svg__Persona5\n\n[KSplash]\nTheme=Persona5\n')
 w(L+'contents/splash/Splash.qml','''import QtQuick
 Rectangle {

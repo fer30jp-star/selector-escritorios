@@ -51,22 +51,39 @@ PlasmoidItem {
             property int sel: 0
             property bool listing: false
             property int row: 0
-            onVisibleChanged: if (visible) { sel = 0; listing = false; keys.text = ""; intro.restart() }
+            onVisibleChanged: if (visible) { sel = 0; pagina = 0; listing = false; keys.text = ""; intro.restart() }
             onActiveChanged: if (!active && visible) close()
             onKeyEscapePressed: back()
-            function back() { if (listing || keys.text) { listing = false; keys.text = "" } else close() }
+            function back() { if (listing || keys.text) { listing = false; keys.text = "" } else if (pagina) irA(0); else close() }
             function showRow(r) { row = r; keys.text = ""; listing = true; grid.currentIndex = 0 }
+            property int pagina: 0
+            function irA(n) { sel = 0; pagina = n }
+            function accion(k) { const a = acciones.lista.find(x => x[0] === k); exec(a[3]) }
+            readonly property var cfg: Plasmoid.configuration
+            readonly property Acciones acciones: Acciones {}
+            readonly property var entries: (pagina ? comandos : principal).filter(e => !e[2] || cfg[e[2]] !== false)
             function exec(c) { close(); sh.lanzar(c) }
-            readonly property var entries: [
+            readonly property var principal: [
                 ["APLICACIONES", () => showRow(root.category(/^(todas|all app)/i))],
-                ["JUEGOS", () => { close(); root.juegos() }],
-                ["INTERNET", () => showRow(root.category(/internet/i))],
-                ["ARCHIVOS", () => exec("kioclient exec \"$HOME\"")],
-                ["TERMINAL", () => exec("konsole")],
-                ["FONDOS", () => exec("$HOME/.local/bin/wwrs pick")],
-                ["AJUSTES", () => exec("systemsettings")],
+                ["JUEGOS", () => { close(); root.juegos() }, "juegos"],
+                ["INTERNET", () => showRow(root.category(/internet/i)), "internet"],
+                ["ARCHIVOS", () => exec("kioclient exec \"$HOME\""), "archivos"],
+                ["COMANDOS", () => irA(1), "comandos"],
+                ["FONDOS", () => exec("$HOME/.local/bin/wwrs pick"), "fondos"],
+                ["AJUSTES", () => exec("systemsettings"), "ajustes"],
                 ["CAMBIAR MUNDO", () => exec("$HOME/.local/bin/selector-escritorios")],
                 ["SALIR", () => exec("qdbus org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt.promptAll")]
+            ]
+            readonly property var comandos: [
+                ["BLOQUEAR", () => accion("bloquear"), "bloquear"],
+                ["CAPTURA", () => accion("captura"), "captura"],
+                ["SILENCIAR", () => accion("silencio"), "silencio"],
+                ["LUZ NOCTURNA", () => accion("noche"), "noche"],
+                ["VENTANAS", () => accion("ventanas"), "ventanas"],
+                ["TERMINAL", () => accion("terminal"), "terminal"],
+                ["MONITOR", () => accion("monitor"), "monitor"],
+                ["PERSONALIZAR", () => accion("personalizar"), "personalizar"],
+                ["VOLVER", () => irA(0)]
             ]
             mainItem: Item {
                 id: scr
@@ -128,7 +145,7 @@ PlasmoidItem {
                         Behavior on x { enabled: scr.slide === 0; NumberAnimation { duration: 110; easing.type: Easing.OutBack } }
                         Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutBack } }
                         Skew { visible: en.cur; anchors.fill: parent; anchors.topMargin: 8*scr.u; anchors.bottomMargin: 2*scr.u; color: "#f6f4ef"; slant: 30*scr.u; shadow: "#0b0b0b"; shadowOffset: 9*scr.u }
-                        Text { renderType: Text.CurveRendering; id: lab; anchors.verticalCenter: parent.verticalCenter; x: 40*scr.u; text: win.entries[en.index][0]; font.family: "Anton"; font.pixelSize: en.sz; color: en.cur ? "#e60012" : "#f6f4ef"; style: Text.Outline; styleColor: "#0b0b0b" }
+                        Text { renderType: Text.CurveRendering; id: lab; anchors.verticalCenter: parent.verticalCenter; x: 40*scr.u; text: (win.entries[en.index] || [""])[0]; font.family: "Anton"; font.pixelSize: en.sz; color: en.cur ? "#e60012" : "#f6f4ef"; style: Text.Outline; styleColor: "#0b0b0b" }
                         MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onPositionChanged: win.sel = en.index; onClicked: win.entries[en.index][1]() }
                     }
                 }

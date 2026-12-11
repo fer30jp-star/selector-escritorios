@@ -1,7 +1,7 @@
 #!/bin/bash
 # Copia las piezas comunes a cada widget y los instala o actualiza.
 cd "$(dirname "$0")" || exit 1
-python3 derivar.py || exit 1
+python3 derivar.py && python3 widgets.py || exit 1
 for t in p5 nar; do cp $t.juegos/contents/ui/JuegosPantalla.qml $t.menu/contents/ui/; done
 for p in p5.* nar.* esc.*; do
     [ -f "$p/metadata.json" ] || continue

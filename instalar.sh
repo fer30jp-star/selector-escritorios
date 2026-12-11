@@ -5,7 +5,7 @@ cd "$(dirname "$(realpath "$0")")"
 B=~/.local/bin A=~/.local/share/applications D=~/.local/share/escritorios
 cargo build --release
 mkdir -p "$B" "$A" "$D"
-for b in escritorio juegos selector-escritorios; do install -m755 "target/release/$b" "$B/.$b.nuevo"; mv "$B/.$b.nuevo" "$B/$b"; done
+for b in escritorio juegos sonido selector-escritorios; do install -m755 "target/release/$b" "$B/.$b.nuevo"; mv "$B/.$b.nuevo" "$B/$b"; done
 plasmoides/instalar.sh
 install -m644 herramientas/icono.svg "$D/icono.svg"
 entrada() { # archivo, nombre, comentario, orden, atajo

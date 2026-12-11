@@ -1,0 +1,5 @@
+[package]
+name = "sonido"
+version = "0.1.0"
+edition = "2021"
+description = "Da a los widgets el espectro de lo que suena; se cierra solo cuando nadie lo mira"

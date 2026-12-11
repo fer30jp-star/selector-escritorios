@@ -18,7 +18,7 @@ def seal(k,bg='#e06000'): return f'<svg xmlns="http://www.w3.org/2000/svg" viewB
 def put(p,name,desc,cat,t,icon=None,pre='nar'):
     d=f'{pre}.{p}/contents/ui/'; os.makedirs(d,exist_ok=True); open(d+'main.qml','w').write(t)
     if icon: open(d+'icono.svg','w').write(icon)
-    json.dump({"KPackageStructure":"Plasma/Applet","KPlugin":{"Id":pre+"."+p,"Name":name,"Description":desc,"Icon":"applications-games","Category":cat,"Version":"1.0","License":"GPL-3.0","Authors":[{"Name":"fernandoj"}]},"X-Plasma-API-Minimum-Version":"6.0"},open(f'{pre}.{p}/metadata.json','w'),ensure_ascii=False)
+    json.dump({"KPackageStructure":"Plasma/Applet","KPlugin":{"Id":pre+"."+p,"Name":name,"Description":desc,"Icon":"applications-games","Category":cat,"Version":"1.0","License":"GPL-3.0","Authors":[{"Name":"Selector de escritorios"}]},"X-Plasma-API-Minimum-Version":"6.0"},open(f'{pre}.{p}/metadata.json','w'),ensure_ascii=False)
 def pantalla(t,pre):
     os.makedirs(f'{pre}.juegos/contents/ui',exist_ok=True); open(f'{pre}.juegos/contents/ui/JuegosPantalla.qml','w').write(t)
 # --- fondos
