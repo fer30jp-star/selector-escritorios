@@ -35,49 +35,8 @@ for k,v in groups.items(): c+=f'[Colors:{k}]\n{v}\n\n'
 c+=f'[General]\nColorScheme=Persona5\nName=Persona 5\nshadeSortColumn=true\n\n[KDE]\ncontrast=6\n\n[WM]\nactiveBackground={rgb(BLK)}\nactiveBlend={rgb(RED)}\nactiveForeground={rgb(WHT)}\ninactiveBackground=20,20,20\ninactiveBlend=20,20,20\ninactiveForeground=140,135,130\n'
 w(S+'/color-schemes/Persona5.colors',c)
 
-# ---------------------------------------------------------------- SVG en 9 piezas
-def clip(poly,x0,y0,x1,y1):
-    def cut(p,inside,inter):
-        o=[]
-        for i in range(len(p)):
-            a,b=p[i-1],p[i]
-            if inside(b):
-                if not inside(a): o.append(inter(a,b))
-                o.append(b)
-            elif inside(a): o.append(inter(a,b))
-        return o
-    ix=lambda X:lambda a,b:(X,a[1]+(b[1]-a[1])*(X-a[0])/(b[0]-a[0]))
-    iy=lambda Y:lambda a,b:(a[0]+(b[0]-a[0])*(Y-a[1])/(b[1]-a[1]),Y)
-    for f,g in ((lambda p:p[0]>=x0,ix(x0)),(lambda p:p[0]<=x1,ix(x1)),(lambda p:p[1]>=y0,iy(y0)),(lambda p:p[1]<=y1,iy(y1))):
-        if not poly: break
-        poly=cut(poly,f,g)
-    return poly
-class Svg:
-    def __init__(s): s.b=[]; s.y=0
-    def frame(s,prefix,layers,b,W=120,Hh=60,margins=None):
-        """layers: (color, opacidad, [TL,TR,BR,BL]) con desplazamientos hacia dentro."""
-        l,t,r,bo=b; pre=prefix+'-' if prefix else ''
-        xs=[0,l,W-r,W]; ys=[0,t,Hh-bo,Hh]
-        nm=[['topleft','top','topright'],['left','center','right'],['bottomleft','bottom','bottomright']]
-        for j in range(3):
-            for i in range(3):
-                x0,x1,y0,y1=xs[i],xs[i+1],ys[j],ys[j+1]
-                if x1<=x0 or y1<=y0: continue
-                g=f'<g id="{pre}{nm[j][i]}" transform="translate(0,{s.y})"><rect x="{x0}" y="{y0}" width="{x1-x0}" height="{y1-y0}" fill="#000" fill-opacity="0"/>'
-                for col,op,(tl,tr,br,bl) in layers:
-                    P=clip([(tl[0],tl[1]),(W-tr[0],tr[1]),(W-br[0],Hh-br[1]),(bl[0],Hh-bl[1])],x0,y0,x1,y1)
-                    if len(P)>2: g+=f'<path d="M'+' L'.join(f'{x:.3f},{y:.3f}' for x,y in P)+f' Z" fill="{col}" fill-opacity="{op}"/>'
-                s.b.append(g+'</g>')
-        if margins:
-            for n,m in zip(('left','top','right','bottom'),margins):
-                s.b.append(f'<rect id="{pre}hint-{n}-margin" x="{W+20}" y="{s.y}" width="{m}" height="{m}" fill="#f0f"/>')
-        s.y+=Hh+20
-    def raw(s,x,h): s.b.append(f'<g transform="translate(0,{s.y})">{x}</g>'); s.y+=h+20
-    def save(s,*paths):
-        s.b+=[f'<rect id="{p}hint-stretch-borders" x="180" y="{6*i}" width="4" height="4" fill="#f0f"/>' for i,p in enumerate(['']+sorted({m+'-' for m in re.findall(r'id="([^"]+)-center"',''.join(s.b))}))]
-        t=f'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="{s.y}" viewBox="0 0 200 {s.y}">'+''.join(s.b)+'</svg>'
-        for p in paths:
-            os.makedirs(os.path.dirname(p),exist_ok=True); gzip.open(p,'wt').write(t)
+import sys; sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
+from comun import Svg
 D=S+'/plasma/desktoptheme/Persona5/'
 q=lambda *v:[(v[0],v[1]),(v[2],v[3]),(v[4],v[5]),(v[6],v[7])]
 w(D+'metadata.json',json.dumps({"KPlugin":{"Id":"Persona5","Name":"Persona 5","Authors":[{"Name":"fernandoj"}],"License":"GPL","Version":"1.0"},"X-Plasma-API":"5.0"}))

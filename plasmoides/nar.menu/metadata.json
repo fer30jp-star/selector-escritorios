@@ -1,0 +1,1 @@
+{"KPackageStructure":"Plasma/Applet","KPlugin":{"Id":"nar.menu","Name":"Naruto Menú","Description":"Sello de invocación a pantalla completa","Icon":"applications-games","Category":"Application Launchers","Version":"1.0","License":"GPL-3.0","Authors":[{"Name":"fernandoj"}]},"X-Plasma-API-Minimum-Version":"6.0","X-Plasma-Provides":["org.kde.plasma.launchermenu"]}
