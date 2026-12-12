@@ -1,0 +1,1 @@
+{"KPackageStructure": "Plasma/Applet", "KPlugin": {"Id": "p5.tiempo", "Name": "Tiempo (Persona 5)", "Description": "Temperatura, estado del cielo y los próximos 4 días (Open-Meteo)", "Icon": "weather-few-clouds", "Category": "Environment and Weather", "Version": "1.0", "License": "GPL-3.0", "Authors": [{"Name": "Selector de escritorios"}]}, "X-Plasma-API-Minimum-Version": "6.0"}

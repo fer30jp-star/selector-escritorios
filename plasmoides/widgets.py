@@ -2,7 +2,7 @@
 """Genera los widgets de `base/` en todas las estéticas (p5, p3, nar, esc, cae), cada uno con su página de ajustes."""
 import os, re, json, html
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-B=lambda d,l:('Bool',d,l); I=lambda d,l,a,b:('Int',d,l,a,b); C=lambda d,l,*o:('String',d,l,o)
+B=lambda d,l:('Bool',d,l); I=lambda d,l,a,b:('Int',d,l,a,b); C=lambda d,l,*o:('String',d,l,o); X=lambda d,l:('Texto',d,l)  # X: texto libre
 COLOR=C('','Color principal',('','El del tema'),('#e60012','Rojo'),('#ff7a00','Naranja'),('#ffcf3f','Amarillo'),('#3ddc84','Verde'),('#3f8cff','Azul'),('#b48cff','Morado'),('#ff6fb5','Rosa'),('#f2f4f8','Blanco'))
 MARCO={'acento':COLOR,'marco':B(True,'Mostrar marco y título'),'opacidad':I(100,'Opacidad del fondo (%)',0,100)}
 RITMO={'intervalo':I(1500,'Actualizar cada (ms)',500,10000)}
@@ -19,6 +19,7 @@ W={ # id: nombre, descripción, icono, categoría, ajustes
  'acciones':('Acciones rápidas','Botones para bloquear, capturar, silenciar y más','system-run','Utilities',{'columnas':I(4,'Columnas',1,12),**{k:B(True,n) for k,n in AC},**MARCO}),
  'sonido':('Barra de sonido','Lo que suena, en vivo, y el volumen','audio-volume-high','Multimedia',{'estilo':C('auto','Forma',('auto','La del tema'),('barras','Barras'),('espejo','Espejo'),('onda','Onda'),('circulo','Círculo'),('puntos','Puntos (ecualizador)'),('volumen','Solo volumen')),'barras':I(32,'Número de barras',4,48),'fuerza':I(100,'Sensibilidad (%)',20,300),'degradado':B(True,'Dos colores'),'volumen':B(True,'Mostrar control de volumen (escritorio)'),'ancho':I(180,'Largo en la barra de tareas (px)',40,800),**MARCO}),
  'recientes':('Jugados recientemente','Tus últimos juegos, con pestañas para cambiar y jugar de un clic','applications-games','Fun and Games',{'cuantos':I(6,'Juegos en las pestañas',2,10),**MARCO}),
+ 'tiempo':('Tiempo','Temperatura, estado del cielo y los próximos 4 días (Open-Meteo)','weather-few-clouds','Environment and Weather',{'latitud':X('','Latitud (vacía: la de tu zona horaria)'),'longitud':X('','Longitud (vacía: la de tu zona horaria)'),'unidad':C('celsius','Unidad',('celsius','Grados Celsius'),('fahrenheit','Grados Fahrenheit')),**MARCO}),
  'notas':('Notas','Un cuaderno a mano en el escritorio','knotes','Utilities',{'letra':I(20,'Tamaño de letra',10,48),**MARCO,'texto':('Oculto','','')}),
 }
 MENU={k:B(True,'Mostrar '+n) for k,n in (('juegos','Juegos'),('internet','Internet'),('archivos','Archivos'),('comandos','la página de comandos'),('fondos','Fondos'),('ajustes','Ajustes'))}|{k:B(True,'Comando: '+n) for k,n in AC if k in 'bloquear captura silencio noche ventanas terminal monitor personalizar'.split()}
@@ -43,14 +44,15 @@ PlasmoidItem {
 '''
 def wr(p,t): os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'w').write(t)
 def ajustes(d,cfg):
-    e=''.join(f'    <entry name="{k}" type="{"String" if c[0]=="Oculto" else c[0]}"><default>{str(c[1]).lower() if c[0]=="Bool" else html.escape(str(c[1]))}</default></entry>\n' for k,c in cfg.items())
+    e=''.join(f'    <entry name="{k}" type="{"String" if c[0] in ("Oculto","Texto") else c[0]}"><default>{str(c[1]).lower() if c[0]=="Bool" else html.escape(str(c[1]))}</default></entry>\n' for k,c in cfg.items())
     wr(d+'config/main.xml',f'<?xml version="1.0" encoding="UTF-8"?>\n<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">\n  <kcfgfile name=""/>\n  <group name="General">\n{e}  </group>\n</kcfg>\n')
     wr(d+'config/config.qml','import org.kde.plasma.configuration\nConfigModel { ConfigCategory { name: "Ajustes"; icon: "configure"; source: "Ajustes.qml" } }\n')
     a=b=''
     for k,c in cfg.items():
         if c[0]=='Oculto': continue
-        a+=f'    property alias cfg_{k}: c_{k}.'+{'Bool':'checked','Int':'value','String':'valor'}[c[0]]+'\n'
+        a+=f'    property alias cfg_{k}: c_{k}.'+{'Bool':'checked','Int':'value','String':'valor','Texto':'text'}[c[0]]+'\n'
         if c[0]=='Bool': b+=f'        QQC.CheckBox {{ id: c_{k}; text: "{c[2]}" }}\n'
+        elif c[0]=='Texto': b+=f'        QQC.TextField {{ id: c_{k}; Kirigami.FormData.label: "{c[2]}:" }}\n'
         elif c[0]=='Int': b+=f'        QQC.SpinBox {{ id: c_{k}; from: {c[3]}; to: {c[4]}; stepSize: {100 if c[4]>999 else 5 if c[4]==100 else 1}; Kirigami.FormData.label: "{c[2]}:" }}\n'
         else:
             m=json.dumps([{'v':v,'t':t} for v,t in c[3]],ensure_ascii=False)
@@ -69,3 +71,32 @@ for p,tn in TEMAS.items():
         wr(d+'ui/main.qml',cab+open(f'base/{w}.qml').read()+'}\n')
         ajustes(d,cfg)
         wr(f'{p}.{w}/metadata.json',json.dumps({"KPackageStructure":"Plasma/Applet","KPlugin":{"Id":f"{p}.{w}","Name":f"{n} ({tn})","Description":desc,"Icon":ic,"Category":cat,"Version":"1.0","License":"GPL-3.0","Authors":[{"Name":"Selector de escritorios"}]},"X-Plasma-API-Minimum-Version":"6.0"},ensure_ascii=False))
+
+# --destino tessel: copia cada widget ya generado a ../tessel/widgets/<id>, con las piezas comunes y sin Plasma:
+# Plasmoid.* pasa a `plasmoid.*` del shim (tessel/anfitrion/qml/TesselShim) y Shell/Datos a los de tessel/anfitrion/comun-tessel.
+def tessel():
+    import glob, shutil
+    sys.path.insert(0, '../tessel/menu'); from generar import ORDENES, acciones
+    dst_raiz, extra = '../tessel/widgets', '../tessel/anfitrion/comun-tessel'
+    IMP = {'import org.kde.plasma.plasmoid\n': 'import TesselShim\n', 'import org.kde.plasma.core as PlasmaCore\n': 'import TesselShim as PlasmaCore\n',
+           'import org.kde.plasma.private.volume as PV\n': 'import TesselShim as PV\n', 'import org.kde.plasma.private.mpris as Mpris\n': 'import TesselShim as Mpris\n',
+           'import org.kde.ksysguard.sensors as Sensors\n': 'import TesselShim as Sensors\n', 'import org.kde.taskmanager as TaskManager\n': 'import TesselShim as TaskManager\n'}
+    for src in sorted(glob.glob('*.*/metadata.json')):
+        p = os.path.dirname(src); t = p.split('.')[0]
+        if t not in TEMAS: continue
+        d = f'{dst_raiz}/{p}'; ui = d + '/contents/ui/'
+        shutil.rmtree(d, ignore_errors=True); shutil.copytree(p, d)
+        for f in glob.glob('comun/*.qml') + glob.glob(f'comun-{t}/*') * (t != 'p5') + glob.glob(extra + '/*.qml'): shutil.copy(f, ui)
+        if os.path.exists(f'{t}.juegos/contents/ui/JuegosPantalla.qml') and p == f'{t}.menu': shutil.copy(f'{t}.juegos/contents/ui/JuegosPantalla.qml', ui)
+        for f in glob.glob(ui + '*.qml'):
+            q = open(f).read(); o = q
+            for a, b in IMP.items(): q = q.replace(a, b)
+            q = re.sub(r'^\s*Plasmoid\.backgroundHints:.*\n', '', q, flags=re.M)
+            if 'P5S.' not in q: q = q.replace('import org.kde.plasma.plasma5support as P5S\n', '')  # importado sin usar
+            q = re.sub(r'\bPlasmoid\.', 'plasmoid.', q)
+            for a, b in ORDENES: q = q.replace(a, b)  # órdenes de KDE → las de Tessel (las mismas que el menú)
+            if f.endswith('/Acciones.qml'): q = acciones(q)
+            if q != o: open(f, 'w').write(q)
+    print('widgets para Tessel en', os.path.abspath(dst_raiz))
+import sys
+if sys.argv[1:3] == ['--destino', 'tessel']: tessel()

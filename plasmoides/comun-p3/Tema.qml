@@ -17,6 +17,6 @@ QtObject {
     readonly property var ejes: ["ACADÉMICO", "ENCANTO", "VALOR", "CPU", "GPU"]
     readonly property var barras: ["CPU", "GPU", "HP · RAM", "SP · VRAM"]
     readonly property string sonido: "espejo"
-    readonly property var txt: ({sistema: "ESTADO", radar: "PARÁMETROS", hud: "ANÁLISIS", musica: "REPRODUCIENDO", tiempo: "HORA OSCURA", descanso: "DORMITORIO", misiones: "SOLICITUDES", plazo: "LUNA LLENA", sinPlazo: "SIN FECHAS", silencio: "SIN MÚSICA", acciones: "COMANDOS", sonido: "ONDA", notas: "DIARIO", recientes: "PARTIDAS RECIENTES"})
+    readonly property var txt: ({sistema: "ESTADO", clima: "PREVISIÓN", radar: "PARÁMETROS", hud: "ANÁLISIS", musica: "REPRODUCIENDO", tiempo: "HORA OSCURA", descanso: "DORMITORIO", misiones: "SOLICITUDES", plazo: "LUNA LLENA", sinPlazo: "SIN FECHAS", silencio: "SIN MÚSICA", acciones: "COMANDOS", sonido: "ONDA", notas: "DIARIO", recientes: "PARTIDAS RECIENTES"})
     readonly property var rangos: [[0, "Novato"], [50, "Miembro"], [200, "Líder"], [500, "As"], [1000, "Wild Card"], [2000, "Leyenda"]]
 }

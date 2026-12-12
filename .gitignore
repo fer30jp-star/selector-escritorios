@@ -69,3 +69,7 @@ dist/
 
 # Persona 3: todo lo genera derivar.py y widgets.py
 /plasmoides/p3.*/
+
+# copia generada por widgets.py --destino tessel
+/tessel/widgets/
+/.claude/
