@@ -10,3 +10,6 @@ cairo-rs = { version = "0.22", default-features = false, features = ["png"] }
 flate2 = "1"
 regex = "1"
 serde_json = { version = "1", features = ["preserve_order"] }
+
+[dev-dependencies]
+sha2 = "0.10"

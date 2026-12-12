@@ -10,9 +10,9 @@ Escritorios completos e intercambiables: paneles, widgets, tema, cursor, ventana
 - Clic derecho en un widget → Configurar: colores, marco, opacidad y demás. «Mover y redimensionar» los recoloca.
 
 ## Para otro equipo
-`./empaquetar.sh` crea `dist/selector-escritorios.tar.gz`. Quien lo reciba lo extrae y ejecuta `./instalar.sh`: necesita
+`cargo empaquetar` crea `dist/selector-escritorios.tar.gz`. Quien lo reciba lo extrae y ejecuta `./instalar`: necesita
 KDE Plasma 6 (x86_64, de este año) y `python3`; Waywallen es opcional. Su escritorio queda guardado como «original».
-Para quitarlo: `./desinstalar.sh`.
+Para quitarlo: `./desinstalar`.
 
 ## Por dentro
 | Carpeta | Qué es |
@@ -25,9 +25,9 @@ Para quitarlo: `./desinstalar.sh`.
 | `plasmoides/base` | Un solo código por widget; `widgets.py` lo genera en las cinco estéticas con su página de ajustes |
 | `perfiles` | Escritorios listos para compartir |
 | `crates/temas` | Genera los temas (colores, Plasma, ventanas, cursor…), los fondos y los perfiles; `temas` sin argumentos muestra la ayuda |
-| `temas/*`, `herramientas/*.py` | Los guiones de Python de antes, solo como referencia; `rust/` guarda las pruebas que los comparan |
-| `herramientas` | Vista previa en sesión virtual |
+| `crates/instalador` | `cargo instalar`, `cargo desinstalar` y `cargo empaquetar` |
+| `rust` | Estado del paso a Rust y lo que hacían los guiones de Python de antes; `cargo test` exige lo mismo |
 
-`./instalar.sh` compila e instala todo. Los fondos usan `wwrs` (proyecto aparte, WaywallenRS) y Waywallen.
+`cargo instalar` compila e instala todo. `escritorio vista <perfil> captura.png` fotografía un perfil en una sesión virtual. Los fondos usan `wwrs` (proyecto aparte, WaywallenRS) y Waywallen.
 
 Los perfiles guardados viven en `~/.local/share/escritorios/` y **no** se suben: contienen configuración personal.

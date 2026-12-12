@@ -1,0 +1,5 @@
+# `cargo instalar`, `cargo desinstalar` y `cargo empaquetar`, desde la carpeta del proyecto
+[alias]
+instalar = "run --release -q -p instalador -- instalar"
+desinstalar = "run --release -q -p instalador -- desinstalar"
+empaquetar = "run --release -q -p instalador -- empaquetar"

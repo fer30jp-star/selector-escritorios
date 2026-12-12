@@ -8,6 +8,7 @@
 mod compartir;
 mod ini;
 mod piezas;
+mod vista;
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -19,8 +20,6 @@ use anyhow::{bail, Context, Result};
 use ini::Ini;
 
 const ORIGINAL: &str = "original";
-/// Guion que captura un perfil en una sesión virtual (no toca el escritorio en uso).
-const PREVIEW: &str = include_str!("../../../herramientas/vista-previa.sh");
 
 /// Se copian enteros; Plasma los reescribe, así que se tocan con plasmashell parado.
 const WHOLE: &[&str] = &["plasma-org.kde.plasma.desktop-appletsrc", "plasmashellrc"];
@@ -419,7 +418,8 @@ fn delete(name: &str) -> Result<()> {
     Ok(())
 }
 
-fn preview(name: &str) -> Result<()> {
+/// Captura el perfil: en `salida`, o como su vista previa si no se dice dónde.
+fn preview(name: &str, salida: Option<&Path>) -> Result<()> {
     must_exist(name)?;
     if name == current() {
         save(name)?;
@@ -434,17 +434,13 @@ fn preview(name: &str) -> Result<()> {
         let path = if w["type"] == "image" { &w["resource"] } else { &w["preview"] };
         path.as_str().filter(|p| p.starts_with('/')).map(String::from)
     };
+    if let Some(s) = salida {
+        return vista::capturar(&dir, &std::path::absolute(s)?, wall().as_deref());
+    }
     let out = dir.join("vista-nueva.png");
-    let ok = Command::new("bash")
-        .args(["-c", PREVIEW, "vista", name])
-        .arg(&out)
-        .arg(wall().unwrap_or_default())
-        .stdout(Stdio::null())
-        .status()?
-        .success();
-    if !ok {
+    if let Err(e) = vista::capturar(&dir, &out, wall().as_deref()) {
         let _ = fs::remove_file(&out);
-        bail!("no se pudo generar la vista de «{name}»");
+        return Err(e.context(format!("no se pudo generar la vista de «{name}»")));
     }
     fs::rename(out, dir.join("vista.png"))?;
     Ok(())
@@ -572,7 +568,7 @@ Uso: escritorio <orden>
   deshacer <perfil>     vuelve a como estaba antes del último ajuste
   exportar <perfil> [archivo]     lo guarda sin datos personales, para compartirlo
   importar <archivo>    añade un escritorio compartido
-  vista <perfil>        regenera su imagen de vista previa
+  vista <perfil> [archivo.png]    regenera su vista previa, o la guarda en ese archivo
   lista [--json]        perfiles disponibles
   actual                perfil activo";
 
@@ -617,7 +613,8 @@ fn main() -> Result<()> {
             println!("{n}");
             Ok(())
         }),
-        Some("vista") => preview(arg.unwrap_or(&current())),
+        Some("vista") => preview(arg.unwrap_or(&current()), a.get(2).map(Path::new)),
+        Some(vista::DENTRO) => vista::dentro(arg.context("falta la captura")?, a.get(2).context("falta el registro")?),
         Some("lista") if arg == Some("--json") => {
             println!("{}", list_json());
             Ok(())

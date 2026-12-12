@@ -1,0 +1,8 @@
+[package]
+name = "instalador"
+version = "0.1.0"
+edition = "2021"
+description = "Instala y quita el selector de escritorios, y prepara el paquete para otros equipos"
+
+[dependencies]
+anyhow = "1"
