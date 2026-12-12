@@ -25,6 +25,7 @@ Para quitarlo: `./desinstalar`.
 | `plasmoides/base` | Un solo código por widget; `widgets.py` lo genera en las cinco estéticas con su página de ajustes |
 | `perfiles` | Escritorios listos para compartir |
 | `crates/temas` | Genera los temas (colores, Plasma, ventanas, cursor…), los fondos y los perfiles; `temas` sin argumentos muestra la ayuda |
+| `crates/widgets` | En pruebas: los widgets en Rust, fuera de Plasma; aún no se instala |
 | `crates/instalador` | `cargo instalar`, `cargo desinstalar` y `cargo empaquetar` |
 | `rust` | Estado del paso a Rust y lo que hacían los guiones de Python de antes; `cargo test` exige lo mismo |
 
