@@ -1,3 +1,0 @@
-#!/bin/sh
-# menu-escritorio [--juegos | --residente] [--pantalla NOMBRE]: abre o cierra el menú (o los juegos) con la estética de ~/.local/share/escritorios/actual
-exec python3 "$(dirname "$(readlink -f "$0")")/menu.py" "$@"

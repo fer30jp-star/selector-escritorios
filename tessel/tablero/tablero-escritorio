@@ -1,3 +1,0 @@
-#!/bin/sh
-# tablero-escritorio [--alternar [--pantalla NOMBRE]]: tablero y marco de Caelestia (solo con ese perfil)
-exec python3 "$(dirname "$(readlink -f "$0")")/tablero.py" "$@"

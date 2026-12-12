@@ -67,12 +67,6 @@ fn json(p: &Path) -> Value {
 fn entries(p: &Path) -> impl Iterator<Item = PathBuf> {
     fs::read_dir(p).into_iter().flatten().flatten().map(|e| e.path())
 }
-/// Abre un .desktop: con kioclient en KDE; en Tessel (sin KDE) con gio.
-fn abrir_desktop(file: &str) -> Vec<String> {
-    let kde = std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()).any(|d| d.join("kioclient").is_file());
-    if kde { v(&["kioclient", "exec", file]) } else { v(&["gio", "launch", file]) }
-}
-
 fn v(args: &[&str]) -> Vec<String> {
     args.iter().map(|s| s.to_string()).collect()
 }
@@ -365,7 +359,7 @@ fn desktop_games(es: &[Entry]) -> Vec<Game> {
                 cover: String::new(),
                 icon: e.icon.clone(),
                 last: 0,
-                cmd: abrir_desktop(&path_str(e.file.clone())),
+                cmd: v(&["kioclient", "exec", &path_str(e.file.clone())]),
             })
         })
         .collect()
@@ -409,7 +403,7 @@ fn launchers(es: &[Entry]) -> Vec<Launcher> {
             if target.starts_with('/') && !Path::new(target).exists() {
                 return None;
             }
-            Some(Launcher { id: format!("launcher:{id}"), name: name.to_string(), icon: e.icon.clone(), group, cmd: abrir_desktop(&path_str(e.file.clone())) })
+            Some(Launcher { id: format!("launcher:{id}"), name: name.to_string(), icon: e.icon.clone(), group, cmd: v(&["kioclient", "exec", &path_str(e.file.clone())]) })
         })
         .collect()
 }

@@ -71,32 +71,3 @@ for p,tn in TEMAS.items():
         wr(d+'ui/main.qml',cab+open(f'base/{w}.qml').read()+'}\n')
         ajustes(d,cfg)
         wr(f'{p}.{w}/metadata.json',json.dumps({"KPackageStructure":"Plasma/Applet","KPlugin":{"Id":f"{p}.{w}","Name":f"{n} ({tn})","Description":desc,"Icon":ic,"Category":cat,"Version":"1.0","License":"GPL-3.0","Authors":[{"Name":"Selector de escritorios"}]},"X-Plasma-API-Minimum-Version":"6.0"},ensure_ascii=False))
-
-# --destino tessel: copia cada widget ya generado a ../tessel/widgets/<id>, con las piezas comunes y sin Plasma:
-# Plasmoid.* pasa a `plasmoid.*` del shim (tessel/anfitrion/qml/TesselShim) y Shell/Datos a los de tessel/anfitrion/comun-tessel.
-def tessel():
-    import glob, shutil
-    sys.path.insert(0, '../tessel/menu'); from generar import ORDENES, acciones
-    dst_raiz, extra = '../tessel/widgets', '../tessel/anfitrion/comun-tessel'
-    IMP = {'import org.kde.plasma.plasmoid\n': 'import TesselShim\n', 'import org.kde.plasma.core as PlasmaCore\n': 'import TesselShim as PlasmaCore\n',
-           'import org.kde.plasma.private.volume as PV\n': 'import TesselShim as PV\n', 'import org.kde.plasma.private.mpris as Mpris\n': 'import TesselShim as Mpris\n',
-           'import org.kde.ksysguard.sensors as Sensors\n': 'import TesselShim as Sensors\n', 'import org.kde.taskmanager as TaskManager\n': 'import TesselShim as TaskManager\n'}
-    for src in sorted(glob.glob('*.*/metadata.json')):
-        p = os.path.dirname(src); t = p.split('.')[0]
-        if t not in TEMAS: continue
-        d = f'{dst_raiz}/{p}'; ui = d + '/contents/ui/'
-        shutil.rmtree(d, ignore_errors=True); shutil.copytree(p, d)
-        for f in glob.glob('comun/*.qml') + glob.glob(f'comun-{t}/*') * (t != 'p5') + glob.glob(extra + '/*.qml'): shutil.copy(f, ui)
-        if os.path.exists(f'{t}.juegos/contents/ui/JuegosPantalla.qml') and p == f'{t}.menu': shutil.copy(f'{t}.juegos/contents/ui/JuegosPantalla.qml', ui)
-        for f in glob.glob(ui + '*.qml'):
-            q = open(f).read(); o = q
-            for a, b in IMP.items(): q = q.replace(a, b)
-            q = re.sub(r'^\s*Plasmoid\.backgroundHints:.*\n', '', q, flags=re.M)
-            if 'P5S.' not in q: q = q.replace('import org.kde.plasma.plasma5support as P5S\n', '')  # importado sin usar
-            q = re.sub(r'\bPlasmoid\.', 'plasmoid.', q)
-            for a, b in ORDENES: q = q.replace(a, b)  # órdenes de KDE → las de Tessel (las mismas que el menú)
-            if f.endswith('/Acciones.qml'): q = acciones(q)
-            if q != o: open(f, 'w').write(q)
-    print('widgets para Tessel en', os.path.abspath(dst_raiz))
-import sys
-if sys.argv[1:3] == ['--destino', 'tessel']: tessel()

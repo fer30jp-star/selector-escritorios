@@ -1,4 +1,4 @@
-# Selector de escritorios (KDE Plasma 6 y Tessel)
+# Selector de escritorios (KDE Plasma 6)
 
 Escritorios completos e intercambiables: paneles, widgets, tema, cursor, ventanas y fondos de Waywallen.
 
@@ -11,20 +11,8 @@ Escritorios completos e intercambiables: paneles, widgets, tema, cursor, ventana
 
 ## Para otro equipo
 `./empaquetar.sh` crea `dist/selector-escritorios.tar.gz`. Quien lo reciba lo extrae y ejecuta `./instalar.sh`: necesita
-KDE Plasma 6 o Tessel (x86_64, de este año) y `python3-cairo`; Waywallen es opcional. Su escritorio queda guardado como «original».
+KDE Plasma 6 (x86_64, de este año), `python3-cairo` y nada más; Waywallen es opcional. Su escritorio queda guardado como «original».
 Para quitarlo: `./desinstalar.sh`.
-
-## En Tessel
-`./instalar.sh` ve solo si la sesión es Tessel (`ESCRITORIO_DESTINO=kde|tessel` lo fuerza) y dice qué falta:
-`python3-pyside6` y `python3-cairo`; `grim` (vista previa) y Waywallen/`wwrs` (fondos) son opcionales.
-- Instala en `~/.local/bin` `anfitrion-widgets` (los widgets, sin Plasma), `menu-escritorio` (menú y juegos) y `tablero-escritorio` (tablero y marco de Caelestia).
-- Si el sistema no trae layer-shell-qt, baja su RPM con `dnf download` (sin sudo) y lo extrae en `~/.local/opt/layer-shell-qt`.
-- Convierte los escritorios importados con `tessel/perfiles.py`.
-- Añade a `~/.config/tessel-wc/rc.xml` los atajos que falten (copia previa en `rc.xml.antes-selector`):
-  **Meta+Alt+E** selector, **Meta+Alt+5** anterior, **Meta+Espacio** menú, **Meta+G** juegos y **Meta+D** tablero. Si una tecla ya está usada, no la toca.
-- Arranca los widgets, el menú y el tablero al entrar desde `~/.config/tessel-wc/autostart.local`.
-
-`./desinstalar.sh` quita esos lanzadores, y de rc.xml y autostart.local solo lo que añadió (con copia `.antes-desinstalar`).
 
 ## Por dentro
 | Carpeta | Qué es |
@@ -37,8 +25,7 @@ Para quitarlo: `./desinstalar.sh`.
 | `plasmoides/base` | Un solo código por widget; `widgets.py` lo genera en las cinco estéticas con su página de ajustes |
 | `perfiles` | Escritorios listos para compartir |
 | `temas/*` | `gen.py` (colores, Plasma, ventanas, cursor…), `fondos.py` y `crear_perfil.py` |
-| `herramientas` | Vista previa en sesión virtual (KDE y Tessel) e `integrar.py`, que añade juegos, lanzadores y fondos a un escritorio |
-| `tessel` | Versión sin Plasma: `perfiles.py`, `aplicar.py`, `botones.py`, el anfitrión de widgets, el menú y el tablero (ver sus `LEEME.md`) |
+| `herramientas` | Vista previa en sesión virtual e `integrar.py`, que añade juegos, lanzadores y fondos a un escritorio |
 
 `./instalar.sh` compila e instala todo. Los fondos usan `wwrs` (proyecto aparte, WaywallenRS) y Waywallen.
 
