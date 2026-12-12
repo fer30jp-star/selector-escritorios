@@ -11,7 +11,7 @@ Escritorios completos e intercambiables: paneles, widgets, tema, cursor, ventana
 
 ## Para otro equipo
 `./empaquetar.sh` crea `dist/selector-escritorios.tar.gz`. Quien lo reciba lo extrae y ejecuta `./instalar.sh`: necesita
-KDE Plasma 6 (x86_64, de este año), `python3-cairo` y nada más; Waywallen es opcional. Su escritorio queda guardado como «original».
+KDE Plasma 6 (x86_64, de este año) y `python3`; Waywallen es opcional. Su escritorio queda guardado como «original».
 Para quitarlo: `./desinstalar.sh`.
 
 ## Por dentro
@@ -24,8 +24,9 @@ Para quitarlo: `./desinstalar.sh`.
 | `plasmoides` | Widgets: `p5.*` (Persona 5), `p3.*` (Persona 3), `nar.*` (Naruto), `cae.*` (Caelestia, claro y oscuro) y `esc.*` (sobrios); `derivar.py` genera p3, cae y esc; `comun*` son piezas compartidas |
 | `plasmoides/base` | Un solo código por widget; `widgets.py` lo genera en las cinco estéticas con su página de ajustes |
 | `perfiles` | Escritorios listos para compartir |
-| `temas/*` | `gen.py` (colores, Plasma, ventanas, cursor…), `fondos.py` y `crear_perfil.py` |
-| `herramientas` | Vista previa en sesión virtual e `integrar.py`, que añade juegos, lanzadores y fondos a un escritorio |
+| `crates/temas` | Genera los temas (colores, Plasma, ventanas, cursor…), los fondos y los perfiles; `temas` sin argumentos muestra la ayuda |
+| `temas/*`, `herramientas/*.py` | Los guiones de Python de antes, solo como referencia; `rust/` guarda las pruebas que los comparan |
+| `herramientas` | Vista previa en sesión virtual |
 
 `./instalar.sh` compila e instala todo. Los fondos usan `wwrs` (proyecto aparte, WaywallenRS) y Waywallen.
 

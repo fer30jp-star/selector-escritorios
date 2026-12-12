@@ -1,0 +1,4 @@
+bin.name = "correr"
+args = ["fondos", "naruto", "novideo", "~/cuadro.png"]
+status.code = 0
+fs.sandbox = true

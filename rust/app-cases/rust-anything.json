@@ -1,0 +1,32 @@
+{
+  "schema": "rust-anything/app-cases@1",
+  "name": "correr",
+  "run": [
+    "python3",
+    "rust/pruebas/correr.py"
+  ],
+  "timeout_secs": 300,
+  "recorded": [
+    "generar-persona5",
+    "generar-persona3",
+    "generar-naruto",
+    "generar-caelestia",
+    "fondos-persona5",
+    "fondos-persona3",
+    "fondos-naruto",
+    "fondos-caelestia",
+    "perfil-persona5",
+    "perfil-persona5-existe",
+    "perfil-persona3",
+    "perfil-persona3-en-uso",
+    "perfil-naruto",
+    "perfil-naruto-en-uso",
+    "perfil-caelestia",
+    "perfil-caelestia-en-uso",
+    "barra-apps-caelestia",
+    "barra-apps-en-uso",
+    "integrar-persona5",
+    "integrar-original",
+    "integrar-original-fuera"
+  ]
+}

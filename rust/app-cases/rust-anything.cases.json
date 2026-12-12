@@ -1,0 +1,92 @@
+{
+  "schema": "rust-anything-cases/1",
+  "original": {
+    "runtime": "python3 Python 3.14.10"
+  },
+  "cases": {
+    "barra-apps-caelestia": {
+      "digest": "777a855d3fc95f71342dd39c7d2e48206b5c4311eee8a3c2b81872ee23e6f60e",
+      "wild": []
+    },
+    "barra-apps-en-uso": {
+      "digest": "403fcbdb3306399919a3981281d1798867daad1becbb4d75d82fbe76d23b1e65",
+      "wild": []
+    },
+    "fondos-caelestia": {
+      "digest": "fe2f4ac2ce0494e55839113b5e7fa846c0f3cfacce9fceb3043809a017f98b36",
+      "wild": []
+    },
+    "fondos-naruto": {
+      "digest": "0d29605a16bf3e15dff65dc5fba4397d2da56d3004c169c98fcb86d7ee5a2f77",
+      "wild": []
+    },
+    "fondos-persona3": {
+      "digest": "a460968ebbdc79ebe1508d9a4e4f19060b0bde74a2c438694aed4b18d5491f49",
+      "wild": []
+    },
+    "fondos-persona5": {
+      "digest": "09ac61bb3e0fa46ade11629b129107c1bc6880fe614f77c793b213f666b930bf",
+      "wild": []
+    },
+    "generar-caelestia": {
+      "digest": "73dbfacc4ada2f2deaf2f32bb46677a84492c08f61795ce9882db98f454ffc04",
+      "wild": []
+    },
+    "generar-naruto": {
+      "digest": "8c13f411118d71726ac86b9847f32ec184ec465cbaf8da2c279e08530ee84e91",
+      "wild": []
+    },
+    "generar-persona3": {
+      "digest": "6b0f8457ff7998843a6a5834dee4043e694bff4054b2e6a1972bcbe62ca361bf",
+      "wild": []
+    },
+    "generar-persona5": {
+      "digest": "8bab6b8dc0f88dc13bcac8a449e1789598f89e1defad3ead635a93ed6fc7c13c",
+      "wild": []
+    },
+    "integrar-original": {
+      "digest": "4a8383c7e5715d6cad0d5f8581fb9eff73451006d7e449ad6ea462aecb6b2b0b",
+      "wild": []
+    },
+    "integrar-original-fuera": {
+      "digest": "a3e92deea938be2ec23ee6fc144b51369a91b44f8b31644a5006e848ad98bfdd",
+      "wild": []
+    },
+    "integrar-persona5": {
+      "digest": "4759127fbad6f69f9753eb1e049f18257682a3db163a9711f79bfd7311f7f526",
+      "wild": []
+    },
+    "perfil-caelestia": {
+      "digest": "854bdd906b5761eab95b947c7261306695e4f7acd2cb4c56476fcaf4b815ac34",
+      "wild": []
+    },
+    "perfil-caelestia-en-uso": {
+      "digest": "1c107a3318a760f6e0b4f59a789b38b23b0ea20f51f334595ba7c066bad0a698",
+      "wild": []
+    },
+    "perfil-naruto": {
+      "digest": "8d4b5d50b1a6cdc2de0c701ee37ece842dae14fae73717c0c2f1896e008c9334",
+      "wild": []
+    },
+    "perfil-naruto-en-uso": {
+      "digest": "7285321fd0d991d9104ba355fa7023481ddcf609b30542ec8a46954b5e5d1fc7",
+      "wild": []
+    },
+    "perfil-persona3": {
+      "digest": "fd2f6481cd23e5bed5dac5163946a8cebdae4bf07c77c850610e1005b258f4cc",
+      "wild": []
+    },
+    "perfil-persona3-en-uso": {
+      "digest": "dc324b3485e5b1278e85269f7f6dda809ee84122173734f88fb889e622a1e539",
+      "wild": []
+    },
+    "perfil-persona5": {
+      "digest": "3ebb6eccba344b14f9d2b1c526bd941a919339714eee63b8579e98112c2dbdb6",
+      "wild": []
+    },
+    "perfil-persona5-existe": {
+      "digest": "b59fd8c5427c933da9581735dab26148077220c6f8c2ab506bc14dad6b0f9e1f",
+      "wild": []
+    }
+  }
+}

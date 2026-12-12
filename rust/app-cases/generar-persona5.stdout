@@ -1,0 +1,55 @@
+tema ok
+enlace ~/.local/share/icons/Persona5-cursors .icons/Persona5-cursors
+57e2c320cecab6b2fbdf5384 .local/share/aurorae/themes/Persona5/Persona5rc
+3d7f154c1e9145f424ad0b6d .local/share/aurorae/themes/Persona5/alldesktops.svg
+197ea2a5a333ad9795946265 .local/share/aurorae/themes/Persona5/close.svg
+49db3e8bde35b3ffcf79b7d8 .local/share/aurorae/themes/Persona5/decoration.svg
+cf1cbb051dc42c0373cfb51f .local/share/aurorae/themes/Persona5/keepabove.svg
+f5265fde0254cae760fda074 .local/share/aurorae/themes/Persona5/keepbelow.svg
+c9296ea0cad82eb1fd690f4d .local/share/aurorae/themes/Persona5/maximize.svg
+e44913204a05b06a321f65b5 .local/share/aurorae/themes/Persona5/metadata.desktop
+dbacfe4ba868efcff0507de6 .local/share/aurorae/themes/Persona5/metadata.json
+aea288761d77f49773207d6f .local/share/aurorae/themes/Persona5/minimize.svg
+b53c4767b109493bf53e031c .local/share/aurorae/themes/Persona5/restore.svg
+7abbfb31afd26bd464c16cbe .local/share/color-schemes/Persona5.colors
+enlace pointer .local/share/icons/Persona5-cursors/cursors/9d800788f1b08800ae810202380a0822
+enlace left_ptr .local/share/icons/Persona5-cursors/cursors/arrow
+enlace left_ptr .local/share/icons/Persona5-cursors/cursors/default
+enlace pointer .local/share/icons/Persona5-cursors/cursors/e29285e634086352946a0e7090d73106
+enlace pointer .local/share/icons/Persona5-cursors/cursors/hand1
+enlace pointer .local/share/icons/Persona5-cursors/cursors/hand2
+d86c9a0e81f2197caf2705cb .local/share/icons/Persona5-cursors/cursors/left_ptr
+6fa151367e4b349fddc0eb2a .local/share/icons/Persona5-cursors/cursors/pointer
+enlace pointer .local/share/icons/Persona5-cursors/cursors/pointing_hand
+enlace left_ptr .local/share/icons/Persona5-cursors/cursors/size-bdiag
+enlace left_ptr .local/share/icons/Persona5-cursors/cursors/size-fdiag
+enlace left_ptr .local/share/icons/Persona5-cursors/cursors/size-hor
+enlace left_ptr .local/share/icons/Persona5-cursors/cursors/size-ver
+enlace left_ptr .local/share/icons/Persona5-cursors/cursors/top_left_arrow
+5680e95aa9e50c397480bdf6 .local/share/icons/Persona5-cursors/index.theme
+33b3e42d05bc447ace9fea42 .local/share/konsole/Persona5.colorscheme
+e4905d75147ec0810977ec6f .local/share/konsole/Persona5.profile
+7abbfb31afd26bd464c16cbe .local/share/plasma/desktoptheme/Persona5/colors
+1905e747e43107f069a27da4 .local/share/plasma/desktoptheme/Persona5/dialogs/background.svgz
+8551928658037e33ad906213 .local/share/plasma/desktoptheme/Persona5/metadata.json
+afefe0526a58af72c6f585a3 .local/share/plasma/desktoptheme/Persona5/solid/dialogs/background.svgz
+afefe0526a58af72c6f585a3 .local/share/plasma/desktoptheme/Persona5/solid/widgets/background.svgz
+42309578bdbb11fb19470c5a .local/share/plasma/desktoptheme/Persona5/solid/widgets/panel-background.svgz
+05c107dec653c1fe7ac12a95 .local/share/plasma/desktoptheme/Persona5/solid/widgets/tooltip.svgz
+1905e747e43107f069a27da4 .local/share/plasma/desktoptheme/Persona5/translucent/dialogs/background.svgz
+afefe0526a58af72c6f585a3 .local/share/plasma/desktoptheme/Persona5/translucent/widgets/background.svgz
+42309578bdbb11fb19470c5a .local/share/plasma/desktoptheme/Persona5/translucent/widgets/panel-background.svgz
+05c107dec653c1fe7ac12a95 .local/share/plasma/desktoptheme/Persona5/translucent/widgets/tooltip.svgz
+afefe0526a58af72c6f585a3 .local/share/plasma/desktoptheme/Persona5/widgets/background.svgz
+5b90a7b3233013692235a7d4 .local/share/plasma/desktoptheme/Persona5/widgets/button.svgz
+7e3f12812c69bde8ab2faa3e .local/share/plasma/desktoptheme/Persona5/widgets/lineedit.svgz
+ef2f6d75a252e7e7ac8877d1 .local/share/plasma/desktoptheme/Persona5/widgets/listitem.svgz
+42309578bdbb11fb19470c5a .local/share/plasma/desktoptheme/Persona5/widgets/panel-background.svgz
+66cb26845f8ef9fcbc241dae .local/share/plasma/desktoptheme/Persona5/widgets/plasmoidheading.svgz
+d1d5e65057746c3580188340 .local/share/plasma/desktoptheme/Persona5/widgets/tasks.svgz
+05c107dec653c1fe7ac12a95 .local/share/plasma/desktoptheme/Persona5/widgets/tooltip.svgz
+afefe0526a58af72c6f585a3 .local/share/plasma/desktoptheme/Persona5/widgets/translucentbackground.svgz
+1d731ea498b3a224bdc97ce0 .local/share/plasma/desktoptheme/Persona5/widgets/viewitem.svgz
+237dd11c78d2cbc5090c987d .local/share/plasma/look-and-feel/Persona5/contents/defaults
+ba118728663ce12f2f4bb117 .local/share/plasma/look-and-feel/Persona5/contents/splash/Splash.qml
+b6defe4abb5e08882825ce00 .local/share/plasma/look-and-feel/Persona5/metadata.json

@@ -1,0 +1,4 @@
+bin.name = "correr"
+args = ["integrar", "original", "+fuera"]
+status.code = 0
+fs.sandbox = true

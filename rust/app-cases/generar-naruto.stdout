@@ -1,0 +1,55 @@
+tema Naruto ok
+enlace ~/.local/share/icons/Naruto-cursors .icons/Naruto-cursors
+9e7d695cf7a41cbdcfe1c068 .local/share/aurorae/themes/Naruto/Narutorc
+67aa460be88575376ae31808 .local/share/aurorae/themes/Naruto/alldesktops.svg
+c1a3ecddcd835f3d854e2692 .local/share/aurorae/themes/Naruto/close.svg
+b380b778f9177a9f3cc9941e .local/share/aurorae/themes/Naruto/decoration.svg
+12df08a87644a9b4ba114c25 .local/share/aurorae/themes/Naruto/keepabove.svg
+c7d78df4a81863d0b6d36618 .local/share/aurorae/themes/Naruto/keepbelow.svg
+4cbdd7440ee06f7a0d3c8bd0 .local/share/aurorae/themes/Naruto/maximize.svg
+419f7461d6ee2587cbc7a092 .local/share/aurorae/themes/Naruto/metadata.desktop
+db6811fefcbc95a6903e0438 .local/share/aurorae/themes/Naruto/metadata.json
+38b026c3083582ba06a24e97 .local/share/aurorae/themes/Naruto/minimize.svg
+4812e854677530c12f7276b3 .local/share/aurorae/themes/Naruto/restore.svg
+06e158dc8bb99bb93bd22149 .local/share/color-schemes/Naruto.colors
+enlace pointer .local/share/icons/Naruto-cursors/cursors/9d800788f1b08800ae810202380a0822
+enlace left_ptr .local/share/icons/Naruto-cursors/cursors/arrow
+enlace left_ptr .local/share/icons/Naruto-cursors/cursors/default
+enlace pointer .local/share/icons/Naruto-cursors/cursors/e29285e634086352946a0e7090d73106
+enlace pointer .local/share/icons/Naruto-cursors/cursors/hand1
+enlace pointer .local/share/icons/Naruto-cursors/cursors/hand2
+765a055fd7360870fc7db3a3 .local/share/icons/Naruto-cursors/cursors/left_ptr
+203dc8f959e6715f51479548 .local/share/icons/Naruto-cursors/cursors/pointer
+enlace pointer .local/share/icons/Naruto-cursors/cursors/pointing_hand
+enlace left_ptr .local/share/icons/Naruto-cursors/cursors/size-bdiag
+enlace left_ptr .local/share/icons/Naruto-cursors/cursors/size-fdiag
+enlace left_ptr .local/share/icons/Naruto-cursors/cursors/size-hor
+enlace left_ptr .local/share/icons/Naruto-cursors/cursors/size-ver
+enlace left_ptr .local/share/icons/Naruto-cursors/cursors/top_left_arrow
+c96ae0b9eabedd511795ad4f .local/share/icons/Naruto-cursors/index.theme
+9b5dc25224fb1d953def2b31 .local/share/konsole/Naruto.colorscheme
+c0ca2ed0d19e196e3fc4e292 .local/share/konsole/Naruto.profile
+24b1a325c0e8f59fa8fa1652 .local/share/plasma/desktoptheme/Naruto/colors
+54d16d2a1bc9c4e850fff7ca .local/share/plasma/desktoptheme/Naruto/dialogs/background.svgz
+033681a602abc63e8c1b7ca6 .local/share/plasma/desktoptheme/Naruto/metadata.json
+d5d833d696e15955f902f94a .local/share/plasma/desktoptheme/Naruto/solid/dialogs/background.svgz
+d5d833d696e15955f902f94a .local/share/plasma/desktoptheme/Naruto/solid/widgets/background.svgz
+cd9246acb12ef82653fc8a9e .local/share/plasma/desktoptheme/Naruto/solid/widgets/panel-background.svgz
+8c6d76ed85e106d3ae52d77c .local/share/plasma/desktoptheme/Naruto/solid/widgets/tooltip.svgz
+54d16d2a1bc9c4e850fff7ca .local/share/plasma/desktoptheme/Naruto/translucent/dialogs/background.svgz
+d5d833d696e15955f902f94a .local/share/plasma/desktoptheme/Naruto/translucent/widgets/background.svgz
+cd9246acb12ef82653fc8a9e .local/share/plasma/desktoptheme/Naruto/translucent/widgets/panel-background.svgz
+8c6d76ed85e106d3ae52d77c .local/share/plasma/desktoptheme/Naruto/translucent/widgets/tooltip.svgz
+d5d833d696e15955f902f94a .local/share/plasma/desktoptheme/Naruto/widgets/background.svgz
+f80ae30a325e97dab7b15400 .local/share/plasma/desktoptheme/Naruto/widgets/button.svgz
+260de0b652a1b68b5946b2ad .local/share/plasma/desktoptheme/Naruto/widgets/lineedit.svgz
+2eeb02e170c3cf34014dda17 .local/share/plasma/desktoptheme/Naruto/widgets/listitem.svgz
+cd9246acb12ef82653fc8a9e .local/share/plasma/desktoptheme/Naruto/widgets/panel-background.svgz
+835417755674c9f837f70db4 .local/share/plasma/desktoptheme/Naruto/widgets/plasmoidheading.svgz
+8934ff2f45445284b43b49cc .local/share/plasma/desktoptheme/Naruto/widgets/tasks.svgz
+8c6d76ed85e106d3ae52d77c .local/share/plasma/desktoptheme/Naruto/widgets/tooltip.svgz
+d5d833d696e15955f902f94a .local/share/plasma/desktoptheme/Naruto/widgets/translucentbackground.svgz
+01a5571f2018918d54980d0a .local/share/plasma/desktoptheme/Naruto/widgets/viewitem.svgz
+079f3934ecdd3a3b6c8bc7dc .local/share/plasma/look-and-feel/Naruto/contents/defaults
+5d590f72ff4eeefa0faee7e7 .local/share/plasma/look-and-feel/Naruto/contents/splash/Splash.qml
+73e99cac421270e18bd7e1b9 .local/share/plasma/look-and-feel/Naruto/metadata.json

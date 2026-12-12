@@ -1,0 +1,4 @@
+bin.name = "correr"
+args = ["perfil", "caelestia", "+tema"]
+status.code = 0
+fs.sandbox = true

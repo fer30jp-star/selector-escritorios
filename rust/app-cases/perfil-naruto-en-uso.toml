@@ -1,0 +1,4 @@
+bin.name = "correr"
+args = ["perfil", "naruto", "+en-uso"]
+status.code = 1
+fs.sandbox = true

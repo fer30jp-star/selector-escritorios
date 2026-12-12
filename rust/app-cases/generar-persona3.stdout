@@ -1,0 +1,55 @@
+tema Persona 3 ok
+enlace ~/.local/share/icons/Persona3-cursors .icons/Persona3-cursors
+3e7285a3dd75149189963f7c .local/share/aurorae/themes/Persona3/Persona3rc
+ee5757c9645c850abc0091d7 .local/share/aurorae/themes/Persona3/alldesktops.svg
+e2e33853f39a5fbbafd47e71 .local/share/aurorae/themes/Persona3/close.svg
+49f32483187eb6a1824d237a .local/share/aurorae/themes/Persona3/decoration.svg
+5ee487d05cfaae5611f2f7e0 .local/share/aurorae/themes/Persona3/keepabove.svg
+81a61719e82a35d8b247d270 .local/share/aurorae/themes/Persona3/keepbelow.svg
+b0de20993b307f50e6359073 .local/share/aurorae/themes/Persona3/maximize.svg
+748e8773d587860e00ce1270 .local/share/aurorae/themes/Persona3/metadata.desktop
+edaaa7acd8bc48612fc74cc9 .local/share/aurorae/themes/Persona3/metadata.json
+ffaae7b712a92ef3602afe1e .local/share/aurorae/themes/Persona3/minimize.svg
+51d4612626c57c320689baaf .local/share/aurorae/themes/Persona3/restore.svg
+a4e80b164b746db4727b506e .local/share/color-schemes/Persona3.colors
+enlace pointer .local/share/icons/Persona3-cursors/cursors/9d800788f1b08800ae810202380a0822
+enlace left_ptr .local/share/icons/Persona3-cursors/cursors/arrow
+enlace left_ptr .local/share/icons/Persona3-cursors/cursors/default
+enlace pointer .local/share/icons/Persona3-cursors/cursors/e29285e634086352946a0e7090d73106
+enlace pointer .local/share/icons/Persona3-cursors/cursors/hand1
+enlace pointer .local/share/icons/Persona3-cursors/cursors/hand2
+4de472495ad8492a722e97d6 .local/share/icons/Persona3-cursors/cursors/left_ptr
+7629b1eb7521317d358bde6d .local/share/icons/Persona3-cursors/cursors/pointer
+enlace pointer .local/share/icons/Persona3-cursors/cursors/pointing_hand
+enlace left_ptr .local/share/icons/Persona3-cursors/cursors/size-bdiag
+enlace left_ptr .local/share/icons/Persona3-cursors/cursors/size-fdiag
+enlace left_ptr .local/share/icons/Persona3-cursors/cursors/size-hor
+enlace left_ptr .local/share/icons/Persona3-cursors/cursors/size-ver
+enlace left_ptr .local/share/icons/Persona3-cursors/cursors/top_left_arrow
+ad0002c00a3d1d7e0a593747 .local/share/icons/Persona3-cursors/index.theme
+2e5d0267a00927ad8f0da3ae .local/share/konsole/Persona3.colorscheme
+26b0b17b412ec055dcad5f46 .local/share/konsole/Persona3.profile
+a4e80b164b746db4727b506e .local/share/plasma/desktoptheme/Persona3/colors
+76d70b9216516878e34e4cfe .local/share/plasma/desktoptheme/Persona3/dialogs/background.svgz
+227ea908b3d2f35f350e12fe .local/share/plasma/desktoptheme/Persona3/metadata.json
+0b047fdd87d9163e66627f39 .local/share/plasma/desktoptheme/Persona3/solid/dialogs/background.svgz
+0b047fdd87d9163e66627f39 .local/share/plasma/desktoptheme/Persona3/solid/widgets/background.svgz
+03b887530066684c4b2093c5 .local/share/plasma/desktoptheme/Persona3/solid/widgets/panel-background.svgz
+146a431b7072c17c3de11124 .local/share/plasma/desktoptheme/Persona3/solid/widgets/tooltip.svgz
+76d70b9216516878e34e4cfe .local/share/plasma/desktoptheme/Persona3/translucent/dialogs/background.svgz
+0b047fdd87d9163e66627f39 .local/share/plasma/desktoptheme/Persona3/translucent/widgets/background.svgz
+03b887530066684c4b2093c5 .local/share/plasma/desktoptheme/Persona3/translucent/widgets/panel-background.svgz
+146a431b7072c17c3de11124 .local/share/plasma/desktoptheme/Persona3/translucent/widgets/tooltip.svgz
+0b047fdd87d9163e66627f39 .local/share/plasma/desktoptheme/Persona3/widgets/background.svgz
+6eafddc2e626e583bab2a940 .local/share/plasma/desktoptheme/Persona3/widgets/button.svgz
+a8405144387d948679e59edc .local/share/plasma/desktoptheme/Persona3/widgets/lineedit.svgz
+1748e59f9abb0f72a8420ed5 .local/share/plasma/desktoptheme/Persona3/widgets/listitem.svgz
+03b887530066684c4b2093c5 .local/share/plasma/desktoptheme/Persona3/widgets/panel-background.svgz
+cb5060d131c4500afd549d9c .local/share/plasma/desktoptheme/Persona3/widgets/plasmoidheading.svgz
+eb4529b01ab24bd1dbeeaa74 .local/share/plasma/desktoptheme/Persona3/widgets/tasks.svgz
+146a431b7072c17c3de11124 .local/share/plasma/desktoptheme/Persona3/widgets/tooltip.svgz
+0b047fdd87d9163e66627f39 .local/share/plasma/desktoptheme/Persona3/widgets/translucentbackground.svgz
+c615ae020536acbe313d2423 .local/share/plasma/desktoptheme/Persona3/widgets/viewitem.svgz
+32b28b57207e5995796077ac .local/share/plasma/look-and-feel/Persona3/contents/defaults
+ec99df958823566f0112e1e8 .local/share/plasma/look-and-feel/Persona3/contents/splash/Splash.qml
+f7416a3233f6e471997c7ca9 .local/share/plasma/look-and-feel/Persona3/metadata.json

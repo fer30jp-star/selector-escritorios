@@ -1,0 +1,4 @@
+bin.name = "correr"
+args = ["barra-apps", "persona5", "+en-uso"]
+status.code = 1
+fs.sandbox = true

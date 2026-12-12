@@ -1,0 +1,4 @@
+bin.name = "correr"
+args = ["perfil", "persona5", "--forzar", "+tema"]
+status.code = 0
+fs.sandbox = true

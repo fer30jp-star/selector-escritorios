@@ -1,0 +1,4 @@
+bin.name = "correr"
+args = ["barra-apps", "caelestia"]
+status.code = 0
+fs.sandbox = true

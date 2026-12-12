@@ -1,0 +1,110 @@
+tema Caelestia ok
+tema Caelestia-Oscuro ok
+enlace ~/.local/share/icons/Caelestia-Oscuro-cursors .icons/Caelestia-Oscuro-cursors
+enlace ~/.local/share/icons/Caelestia-cursors .icons/Caelestia-cursors
+080c5e1075c8129ff5466435 .local/share/aurorae/themes/Caelestia-Oscuro/Caelestia-Oscurorc
+0884ee4ed74af3b19c6d2928 .local/share/aurorae/themes/Caelestia-Oscuro/alldesktops.svg
+36f47a1ddae28fc1851ae595 .local/share/aurorae/themes/Caelestia-Oscuro/close.svg
+2c586172b8c2aa9ab616935f .local/share/aurorae/themes/Caelestia-Oscuro/decoration.svg
+3ce85f9769c06d0fa9c0508c .local/share/aurorae/themes/Caelestia-Oscuro/keepabove.svg
+67bcb169050e9da301f0c64a .local/share/aurorae/themes/Caelestia-Oscuro/keepbelow.svg
+4b9cd50156b60af749d156ea .local/share/aurorae/themes/Caelestia-Oscuro/maximize.svg
+4560f10b0132852f0d0fe1dc .local/share/aurorae/themes/Caelestia-Oscuro/metadata.desktop
+22dc6e646e7ee09d22b29e1e .local/share/aurorae/themes/Caelestia-Oscuro/metadata.json
+acf65b48c07e530d868faffe .local/share/aurorae/themes/Caelestia-Oscuro/minimize.svg
+186365b130626e2a77ca587e .local/share/aurorae/themes/Caelestia-Oscuro/restore.svg
+d3c640797401bbf908a6e91e .local/share/aurorae/themes/Caelestia/Caelestiarc
+dd8ecc6eb25e594a62ebd515 .local/share/aurorae/themes/Caelestia/alldesktops.svg
+a7a0fbbee85a17b529b5c8cc .local/share/aurorae/themes/Caelestia/close.svg
+3d8d0142363f78bf3253851f .local/share/aurorae/themes/Caelestia/decoration.svg
+53e63e186c239dac9ec5c53d .local/share/aurorae/themes/Caelestia/keepabove.svg
+77c3018383726917e60396ed .local/share/aurorae/themes/Caelestia/keepbelow.svg
+82ad59d00318e488f9077694 .local/share/aurorae/themes/Caelestia/maximize.svg
+f06da09ed9276b40f8a13a84 .local/share/aurorae/themes/Caelestia/metadata.desktop
+07b87d9f03204c87c44f1b12 .local/share/aurorae/themes/Caelestia/metadata.json
+8770f90699b49abdbf1cae67 .local/share/aurorae/themes/Caelestia/minimize.svg
+8fd4cc68d1fcda799324773e .local/share/aurorae/themes/Caelestia/restore.svg
+37422a660497cf26eb8bc208 .local/share/color-schemes/Caelestia-Oscuro.colors
+a65ee3c1175ef1d8a0462e43 .local/share/color-schemes/Caelestia.colors
+enlace pointer .local/share/icons/Caelestia-Oscuro-cursors/cursors/9d800788f1b08800ae810202380a0822
+enlace left_ptr .local/share/icons/Caelestia-Oscuro-cursors/cursors/arrow
+enlace left_ptr .local/share/icons/Caelestia-Oscuro-cursors/cursors/default
+enlace pointer .local/share/icons/Caelestia-Oscuro-cursors/cursors/e29285e634086352946a0e7090d73106
+enlace pointer .local/share/icons/Caelestia-Oscuro-cursors/cursors/hand1
+enlace pointer .local/share/icons/Caelestia-Oscuro-cursors/cursors/hand2
+d0f56a1e7cd9af72e0727a40 .local/share/icons/Caelestia-Oscuro-cursors/cursors/left_ptr
+969798335253e6571747fffa .local/share/icons/Caelestia-Oscuro-cursors/cursors/pointer
+enlace pointer .local/share/icons/Caelestia-Oscuro-cursors/cursors/pointing_hand
+enlace left_ptr .local/share/icons/Caelestia-Oscuro-cursors/cursors/size-bdiag
+enlace left_ptr .local/share/icons/Caelestia-Oscuro-cursors/cursors/size-fdiag
+enlace left_ptr .local/share/icons/Caelestia-Oscuro-cursors/cursors/size-hor
+enlace left_ptr .local/share/icons/Caelestia-Oscuro-cursors/cursors/size-ver
+enlace left_ptr .local/share/icons/Caelestia-Oscuro-cursors/cursors/top_left_arrow
+6bc8f6845e1b42158b831e65 .local/share/icons/Caelestia-Oscuro-cursors/index.theme
+enlace pointer .local/share/icons/Caelestia-cursors/cursors/9d800788f1b08800ae810202380a0822
+enlace left_ptr .local/share/icons/Caelestia-cursors/cursors/arrow
+enlace left_ptr .local/share/icons/Caelestia-cursors/cursors/default
+enlace pointer .local/share/icons/Caelestia-cursors/cursors/e29285e634086352946a0e7090d73106
+enlace pointer .local/share/icons/Caelestia-cursors/cursors/hand1
+enlace pointer .local/share/icons/Caelestia-cursors/cursors/hand2
+63c5f91e739fe305e7c73fad .local/share/icons/Caelestia-cursors/cursors/left_ptr
+d6be722c711af7980b6dbc1a .local/share/icons/Caelestia-cursors/cursors/pointer
+enlace pointer .local/share/icons/Caelestia-cursors/cursors/pointing_hand
+enlace left_ptr .local/share/icons/Caelestia-cursors/cursors/size-bdiag
+enlace left_ptr .local/share/icons/Caelestia-cursors/cursors/size-fdiag
+enlace left_ptr .local/share/icons/Caelestia-cursors/cursors/size-hor
+enlace left_ptr .local/share/icons/Caelestia-cursors/cursors/size-ver
+enlace left_ptr .local/share/icons/Caelestia-cursors/cursors/top_left_arrow
+3b45e5ba20d0ab3bf383b546 .local/share/icons/Caelestia-cursors/index.theme
+a62891259d7f6b5abb888d0d .local/share/konsole/Caelestia-Oscuro.colorscheme
+feb108c2b37a610bcd8472c5 .local/share/konsole/Caelestia-Oscuro.profile
+b5fd483cb401e7103ccae47f .local/share/konsole/Caelestia.colorscheme
+b575b42cc53be00d30123e5a .local/share/konsole/Caelestia.profile
+46976becd38e3a20c1988a69 .local/share/plasma/desktoptheme/Caelestia-Oscuro/dialogs/background.svgz
+628f21fdea494890a39f9582 .local/share/plasma/desktoptheme/Caelestia-Oscuro/metadata.json
+bd08686e928d8a3cbdae8295 .local/share/plasma/desktoptheme/Caelestia-Oscuro/plasmarc
+69072d7f159896997a87cb93 .local/share/plasma/desktoptheme/Caelestia-Oscuro/solid/dialogs/background.svgz
+69072d7f159896997a87cb93 .local/share/plasma/desktoptheme/Caelestia-Oscuro/solid/widgets/background.svgz
+efa5c9d13251304e3f6822d2 .local/share/plasma/desktoptheme/Caelestia-Oscuro/solid/widgets/panel-background.svgz
+8edb161a3e60e2b36cb2c25f .local/share/plasma/desktoptheme/Caelestia-Oscuro/solid/widgets/tooltip.svgz
+46976becd38e3a20c1988a69 .local/share/plasma/desktoptheme/Caelestia-Oscuro/translucent/dialogs/background.svgz
+46976becd38e3a20c1988a69 .local/share/plasma/desktoptheme/Caelestia-Oscuro/translucent/widgets/background.svgz
+ab0ef2ffea587e816ca122a9 .local/share/plasma/desktoptheme/Caelestia-Oscuro/translucent/widgets/panel-background.svgz
+fc4d69514afb3898017d176f .local/share/plasma/desktoptheme/Caelestia-Oscuro/translucent/widgets/tooltip.svgz
+46976becd38e3a20c1988a69 .local/share/plasma/desktoptheme/Caelestia-Oscuro/widgets/background.svgz
+8034930ebe256e78c34b7462 .local/share/plasma/desktoptheme/Caelestia-Oscuro/widgets/button.svgz
+87c89fc889d105e6b2499253 .local/share/plasma/desktoptheme/Caelestia-Oscuro/widgets/lineedit.svgz
+bbd91db3f4953d5b45a7337b .local/share/plasma/desktoptheme/Caelestia-Oscuro/widgets/listitem.svgz
+ab0ef2ffea587e816ca122a9 .local/share/plasma/desktoptheme/Caelestia-Oscuro/widgets/panel-background.svgz
+1a5fcd92f2970139607b22fe .local/share/plasma/desktoptheme/Caelestia-Oscuro/widgets/plasmoidheading.svgz
+a586dad968bacb8db1815fa0 .local/share/plasma/desktoptheme/Caelestia-Oscuro/widgets/tasks.svgz
+fc4d69514afb3898017d176f .local/share/plasma/desktoptheme/Caelestia-Oscuro/widgets/tooltip.svgz
+bae93a06a5f9686301a81e21 .local/share/plasma/desktoptheme/Caelestia-Oscuro/widgets/translucentbackground.svgz
+c46c9682168383d146a610f7 .local/share/plasma/desktoptheme/Caelestia-Oscuro/widgets/viewitem.svgz
+0a5501c4996f368a30a0ee71 .local/share/plasma/desktoptheme/Caelestia/dialogs/background.svgz
+91b0383b5e1c39a6255e8726 .local/share/plasma/desktoptheme/Caelestia/metadata.json
+d5140539f7fd58072e36b162 .local/share/plasma/desktoptheme/Caelestia/plasmarc
+6779ea01e18f0618efb6e87c .local/share/plasma/desktoptheme/Caelestia/solid/dialogs/background.svgz
+6779ea01e18f0618efb6e87c .local/share/plasma/desktoptheme/Caelestia/solid/widgets/background.svgz
+c372aeb94b54f063a4626a4b .local/share/plasma/desktoptheme/Caelestia/solid/widgets/panel-background.svgz
+9b99715fc769e4959cd5670f .local/share/plasma/desktoptheme/Caelestia/solid/widgets/tooltip.svgz
+0a5501c4996f368a30a0ee71 .local/share/plasma/desktoptheme/Caelestia/translucent/dialogs/background.svgz
+0a5501c4996f368a30a0ee71 .local/share/plasma/desktoptheme/Caelestia/translucent/widgets/background.svgz
+df1220faa89d4ea9af1e5225 .local/share/plasma/desktoptheme/Caelestia/translucent/widgets/panel-background.svgz
+6c0ed6249c13299919aa8c56 .local/share/plasma/desktoptheme/Caelestia/translucent/widgets/tooltip.svgz
+0a5501c4996f368a30a0ee71 .local/share/plasma/desktoptheme/Caelestia/widgets/background.svgz
+81263af2259faa440e882a98 .local/share/plasma/desktoptheme/Caelestia/widgets/button.svgz
+b2ee1f4673a69c157d3b6f0d .local/share/plasma/desktoptheme/Caelestia/widgets/lineedit.svgz
+2428f13671d66b3e0ceceebf .local/share/plasma/desktoptheme/Caelestia/widgets/listitem.svgz
+df1220faa89d4ea9af1e5225 .local/share/plasma/desktoptheme/Caelestia/widgets/panel-background.svgz
+1a5fcd92f2970139607b22fe .local/share/plasma/desktoptheme/Caelestia/widgets/plasmoidheading.svgz
+1e916e32bd44a6e9763f5d9f .local/share/plasma/desktoptheme/Caelestia/widgets/tasks.svgz
+6c0ed6249c13299919aa8c56 .local/share/plasma/desktoptheme/Caelestia/widgets/tooltip.svgz
+8f2346bae1415bb08359a638 .local/share/plasma/desktoptheme/Caelestia/widgets/translucentbackground.svgz
+a69fa9f69cf1c275c520b30a .local/share/plasma/desktoptheme/Caelestia/widgets/viewitem.svgz
+955c1269841b7d0a80e4046d .local/share/plasma/look-and-feel/Caelestia-Oscuro/contents/defaults
+560cae64fd240a6d1a5208e5 .local/share/plasma/look-and-feel/Caelestia-Oscuro/contents/splash/Splash.qml
+af6473b6fa98c111f800682b .local/share/plasma/look-and-feel/Caelestia-Oscuro/metadata.json
+46d6effc14e1e2a007c42e0c .local/share/plasma/look-and-feel/Caelestia/contents/defaults
+a159edebba87814629f910ea .local/share/plasma/look-and-feel/Caelestia/contents/splash/Splash.qml
+5579d77dc4c21ca86d3fa14c .local/share/plasma/look-and-feel/Caelestia/metadata.json

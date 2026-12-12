@@ -1,0 +1,21 @@
+{"name": "generar-persona5", "args": ["generar", "persona5"]}
+{"name": "generar-persona3", "args": ["generar", "persona3"]}
+{"name": "generar-naruto", "args": ["generar", "naruto"]}
+{"name": "generar-caelestia", "args": ["generar", "caelestia"]}
+{"name": "fondos-persona5", "args": ["fondos", "persona5", "novideo"]}
+{"name": "fondos-persona3", "args": ["fondos", "persona3", "novideo"]}
+{"name": "fondos-naruto", "args": ["fondos", "naruto", "novideo", "~/cuadro.png"]}
+{"name": "fondos-caelestia", "args": ["fondos", "caelestia", "novideo"]}
+{"name": "perfil-persona5", "args": ["perfil", "persona5", "--forzar", "+tema"]}
+{"name": "perfil-persona5-existe", "args": ["perfil", "persona5"]}
+{"name": "perfil-persona3", "args": ["perfil", "persona3", "+tema"]}
+{"name": "perfil-persona3-en-uso", "args": ["perfil", "persona3", "+en-uso"]}
+{"name": "perfil-naruto", "args": ["perfil", "naruto", "+tema"]}
+{"name": "perfil-naruto-en-uso", "args": ["perfil", "naruto", "+en-uso"]}
+{"name": "perfil-caelestia", "args": ["perfil", "caelestia", "+tema"]}
+{"name": "perfil-caelestia-en-uso", "args": ["perfil", "caelestia", "+en-uso"]}
+{"name": "barra-apps-caelestia", "args": ["barra-apps", "caelestia"]}
+{"name": "barra-apps-en-uso", "args": ["barra-apps", "persona5", "+en-uso"]}
+{"name": "integrar-persona5", "args": ["integrar", "persona5"]}
+{"name": "integrar-original", "args": ["integrar", "original", "+en-uso"]}
+{"name": "integrar-original-fuera", "args": ["integrar", "original", "+fuera"]}

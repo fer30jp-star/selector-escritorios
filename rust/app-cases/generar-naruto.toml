@@ -1,0 +1,4 @@
+bin.name = "correr"
+args = ["generar", "naruto"]
+status.code = 0
+fs.sandbox = true

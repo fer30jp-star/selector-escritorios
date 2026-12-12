@@ -1,0 +1,4 @@
+bin.name = "correr"
+args = ["fondos", "persona3", "novideo"]
+status.code = 0
+fs.sandbox = true

@@ -5,7 +5,6 @@ cd "$(dirname "$(realpath "$0")")"
 B=~/.local/bin A=~/.local/share/applications D=~/.local/share/escritorios
 falta=""
 for c in plasmashell kpackagetool6 python3 qdbus; do command -v $c >/dev/null || falta="$falta $c"; done
-python3 -c "import cairo" 2>/dev/null || falta="$falta python3-cairo"
 [ -d bin ] || command -v cargo >/dev/null || falta="$falta cargo"
 [ -z "$falta" ] || { echo "Falta instalar:$falta"; exit 1; }
 if [ -d bin ]; then R=bin; else cargo build --release; R=target/release; fi # el paquete trae los programas hechos
@@ -13,7 +12,7 @@ mkdir -p "$B" "$A" "$D" ~/.local/share/fonts/SelectorEscritorios ~/Pictures/Wall
 for f in fuentes/*.ttf; do fc-list | grep -q "/$(basename "$f")" || cp "$f" ~/.local/share/fonts/SelectorEscritorios/; done
 fc-cache -f >/dev/null 2>&1 || true
 [ ! -d imagenes ] || cp -n imagenes/* ~/Pictures/Wallpapers/
-for b in escritorio juegos sonido selector-escritorios; do install -m755 "$R/$b" "$B/.$b.nuevo"; mv "$B/.$b.nuevo" "$B/$b"; done
+for b in escritorio juegos sonido temas selector-escritorios; do install -m755 "$R/$b" "$B/.$b.nuevo"; mv "$B/.$b.nuevo" "$B/$b"; done
 plasmoides/instalar.sh
 install -m644 herramientas/icono.svg "$D/icono.svg"
 entrada() { # archivo, nombre, comentario, orden, atajo
@@ -35,7 +34,7 @@ entrada selector-escritorios "Selector de escritorios" "Elige entre tus escritor
 entrada escritorio-alternar "Escritorio anterior" "Vuelve al último escritorio usado" "escritorio alternar" "Meta+Alt+5"
 kbuildsycoca6 >/dev/null 2>&1 || true
 [ -d "$D/original" ] || "$B/escritorio" guardar original # tu escritorio de siempre, por si quieres volver
-for t in persona5 persona3 naruto caelestia; do python3 "temas/$t/gen.py"; done
+"$B/temas" generar todos
 for t in persona5 persona3 naruto caelestia caelestia-oscuro; do
     [ -d "$D/$t" ] || "$B/escritorio" importar "perfiles/$t.escritorio"
 done

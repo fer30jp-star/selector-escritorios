@@ -1,0 +1,4 @@
+bin.name = "correr"
+args = ["perfil", "persona3", "+en-uso"]
+status.code = 1
+fs.sandbox = true

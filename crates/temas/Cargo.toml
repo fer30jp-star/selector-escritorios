@@ -1,0 +1,12 @@
+[package]
+name = "temas"
+version = "0.1.0"
+edition = "2021"
+description = "Genera los temas, los fondos y los perfiles de los escritorios"
+
+[dependencies]
+anyhow = "1"
+cairo-rs = { version = "0.22", default-features = false, features = ["png"] }
+flate2 = "1"
+regex = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
