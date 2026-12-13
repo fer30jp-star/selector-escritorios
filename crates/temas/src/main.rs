@@ -4,6 +4,7 @@ mod azar;
 mod caelestia;
 mod comun;
 mod fondos;
+mod marvel;
 mod naruto;
 mod paneles;
 mod perfiles;
@@ -18,10 +19,12 @@ const AYUDA: &str = "Uso: temas <orden>
   perfil <tema> [--forzar]    crea su perfil: persona5 sale de «original» y los demás de «persona5»
   barra-apps <perfil>…        añade las barras ocultas de Caelestia a un perfil que no esté en uso
   integrar <perfil>           añade juegos, lanzadores y fondos a un perfil que no esté en uso
+  heroe [<id>|azar]           dice o cambia el héroe del escritorio de Marvel, sin reiniciar Plasma
+  heroes                      lista de héroes, en JSON
 
-Temas: persona5 persona3 naruto caelestia (claro y oscuro), o «todos» con generar.";
+Temas: persona5 persona3 naruto caelestia (claro y oscuro) marvel, o «todos» con generar.";
 
-const TEMAS: [&str; 4] = ["persona5", "persona3", "naruto", "caelestia"];
+const TEMAS: [&str; 5] = ["persona5", "persona3", "naruto", "caelestia", "marvel"];
 
 fn generar(t: &str) -> Result<()> {
     match t {
@@ -29,6 +32,7 @@ fn generar(t: &str) -> Result<()> {
         "persona3" => persona::generar(persona::Juego::P3),
         "naruto" => naruto::generar(),
         "caelestia" => caelestia::generar(),
+        "marvel" => perfiles::tema_marvel(),
         "todos" => TEMAS.into_iter().try_for_each(generar),
         _ => bail!("no conozco el tema «{t}»"),
     }
@@ -55,6 +59,10 @@ fn fondos(t: &str, resto: &[String]) -> Result<()> {
             }
         }
         "caelestia" => caelestia::todo(con_video),
+        "marvel" => {
+            println!("{} fondos hechos", fondos::marvel::imagenes(&marvel::todos()?, resto.iter().any(|x| x == "--forzar"))?);
+            Ok(())
+        }
         _ => bail!("no conozco el tema «{t}»"),
     }
 }
@@ -69,6 +77,13 @@ fn correr() -> Result<()> {
         ["perfil", t, "--forzar"] | ["perfil", "--forzar", t] => perfiles::crear(t, true),
         ["barra-apps", _, ..] => perfiles::barra_apps(&a[1..]),
         ["integrar", p] => perfiles::integrar(p),
+        ["heroe"] => perfiles::heroe_puesto(),
+        ["heroe", id] => perfiles::heroe(id),
+        ["heroes"] => {
+            let v = marvel::todos()?.iter().map(marvel::Heroe::json).collect::<Result<Vec<_>>>()?;
+            println!("{}", serde_json::Value::from(v));
+            Ok(())
+        }
         [] | ["--help" | "-h" | "ayuda", ..] => {
             println!("{AYUDA}");
             Ok(())

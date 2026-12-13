@@ -2,6 +2,7 @@
 //! Van a ~/Pictures/Wallpapers.
 
 pub mod caelestia;
+pub mod marvel;
 pub mod naruto;
 pub mod persona3;
 pub mod persona5;

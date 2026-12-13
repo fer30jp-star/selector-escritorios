@@ -75,3 +75,10 @@ dist/
 /plasmoides/p3.*/
 
 /.claude/
+
+# Marvel: todo lo genera derivar.py y widgets.py, salvo el selector de héroe
+/plasmoides/mar.*/
+!/plasmoides/mar.heroe/
+/plasmoides/mar.heroe/contents/ui/*.qml
+!/plasmoides/mar.heroe/contents/ui/main.qml
+/plasmoides/mar.heroe/contents/ui/qmldir

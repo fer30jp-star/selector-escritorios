@@ -12,9 +12,9 @@ use std::process::{Command, Stdio};
 use anyhow::{bail, Context, Result};
 
 const PROGRAMAS: [&str; 5] = ["escritorio", "juegos", "sonido", "temas", "selector-escritorios"];
-const PERFILES: [&str; 5] = ["persona5", "persona3", "naruto", "caelestia", "caelestia-oscuro"];
+const PERFILES: [&str; 6] = ["persona5", "persona3", "naruto", "caelestia", "caelestia-oscuro", "marvel"];
 /// Prefijos de los widgets propios.
-const WIDGETS: [&str; 5] = ["p5.", "p3.", "nar.", "esc.", "cae."];
+const WIDGETS: [&str; 6] = ["p5.", "p3.", "nar.", "esc.", "cae.", "mar."];
 
 const AYUDA: &str = "Uso: instalador <orden>
 
@@ -138,6 +138,8 @@ fn instalar() -> Result<()> {
         exigir(Command::new(&escritorio).args(["guardar", "original"]))?;
     }
     exigir(Command::new(c.programas.join("temas")).args(["generar", "todos"]))?;
+    // los fondos de los héroes se dibujan aquí mismo (unos segundos); los que ya estén no se repiten
+    exigir(Command::new(c.programas.join("temas")).args(["fondos", "marvel"]))?;
     for p in PERFILES {
         if !c.perfiles.join(p).is_dir() {
             exigir(Command::new(&escritorio).arg("importar").arg(f.join(format!("perfiles/{p}.escritorio"))))?;
@@ -153,7 +155,7 @@ fn widgets(d: &Path) -> Result<()> {
     for g in ["derivar.py", "widgets.py"] {
         exigir(Command::new("python3").arg(g).current_dir(d))?;
     }
-    for t in ["p5", "p3", "nar", "cae"] {
+    for t in ["p5", "p3", "nar", "cae", "mar"] {
         let pantalla = "contents/ui/JuegosPantalla.qml";
         fs::copy(d.join(format!("{t}.juegos")).join(pantalla), d.join(format!("{t}.menu")).join(pantalla)).with_context(|| format!("no pude completar {t}.menu"))?;
     }
@@ -170,7 +172,7 @@ fn widgets(d: &Path) -> Result<()> {
                 if !de.is_dir() {
                     continue;
                 }
-                for a in archivos(&de)?.into_iter().filter(|a| a.is_file() && (comun == "comun-cae" || a.extension().is_some_and(|e| e == "qml"))) {
+                for a in archivos(&de)?.into_iter().filter(|a| a.is_file() && (["comun-cae", "comun-mar"].contains(&comun.as_str()) || a.extension().is_some_and(|e| e == "qml"))) {
                     fs::copy(&a, p.join("contents/ui").join(a.file_name().context("pieza sin nombre")?)).with_context(|| format!("no pude completar {nombre}"))?;
                 }
             }
@@ -211,7 +213,7 @@ Comment={comentario}
 Exec={}/{orden}
 Icon={}/icono.svg
 Categories=Utility;Settings;
-Keywords=escritorio;tema;persona;persona3;naruto;caelestia;
+Keywords=escritorio;tema;persona;persona3;naruto;caelestia;marvel;heroe;
 Terminal=false
 StartupNotify=false
 X-KDE-Shortcuts={atajo}

@@ -1,5 +1,5 @@
 //! Temas Persona 5 y Persona 3. El segundo es el primero pasado a azul de medianoche, agua y luna, con
-//! botones de ventana, Konsole y pantalla de arranque propios.
+//! botones de ventana, Konsole y pantalla de arranque propios. El de Marvel es el primero con los colores del héroe.
 
 use std::fmt::Write as _;
 
@@ -7,6 +7,7 @@ use anyhow::Result;
 use cairo::{Context, LineJoin};
 
 use crate::comun::*;
+use crate::marvel::{Paleta, PAPEL};
 
 const ROJO: &str = "#e60012";
 const NEGRO: &str = "#0b0b0b";
@@ -29,6 +30,8 @@ const AZULES: [(&str, &str); 35] = [
 pub enum Juego {
     P5,
     P3,
+    /// Un héroe de Marvel.
+    M(&'static Paleta),
 }
 
 impl Juego {
@@ -37,15 +40,24 @@ impl Juego {
         match self {
             Juego::P5 => h,
             Juego::P3 => AZULES.iter().find(|(a, _)| *a == h).map_or(h, |(_, b)| b),
+            Juego::M(p) => p.c(h),
         }
     }
 
     fn id(self) -> &'static str {
-        if self == Juego::P5 { "Persona5" } else { "Persona3" }
+        match self {
+            Juego::P5 => "Persona5",
+            Juego::P3 => "Persona3",
+            Juego::M(p) => &p.tema,
+        }
     }
 
     fn nombre(self) -> &'static str {
-        if self == Juego::P5 { "Persona 5" } else { "Persona 3" }
+        match self {
+            Juego::P5 => "Persona 5",
+            Juego::P3 => "Persona 3",
+            Juego::M(p) => &p.nombre,
+        }
     }
 }
 
@@ -67,8 +79,13 @@ pub fn generar(j: Juego) -> Result<()> {
             "[kdeglobals][General]\nColorScheme={id}\n\n[kdeglobals][Icons]\nTheme=Tela-circle-black-light\n\n[plasmarc][Theme]\nname={id}\n\n[kcminputrc][Mouse]\ncursorTheme={id}-cursors\n\n[kwinrc][org.kde.kdecoration2]\nlibrary=org.kde.kwin.aurorae.v2\ntheme=__aurorae__svg__{id}\n\n[KSplash]\nTheme={id}\n"
         ),
     )?;
-    escribir(l.join("contents/splash/Splash.qml"), if j == Juego::P5 { ARRANQUE_P5 } else { ARRANQUE_P3 })?;
-    println!("{}", if j == Juego::P5 { "tema ok" } else { "tema Persona 3 ok" });
+    let (arranque, hecho) = match j {
+        Juego::P5 => (ARRANQUE_P5.to_string(), "tema ok".to_string()),
+        Juego::P3 => (ARRANQUE_P3.to_string(), "tema Persona 3 ok".to_string()),
+        Juego::M(p) => (arranque_marvel(p), format!("tema {nombre} ok")),
+    };
+    escribir(l.join("contents/splash/Splash.qml"), arranque)?;
+    println!("{hecho}");
     Ok(())
 }
 
@@ -322,7 +339,7 @@ fn ventanas(j: Juego) -> Result<()> {
     boton(j, "keepbelow", |f| format!(r#"<polygon points="11.4,18 18,8 6.8,8" fill="{f}"/>"#))?;
     boton(j, "alldesktops", |f| format!(r#"<circle cx="12" cy="12" r="4" fill="{f}"/>"#))?;
     match j {
-        Juego::P5 => {
+        Juego::P5 | Juego::M(_) => {
             boton(j, "maximize", |f| format!(r#"<polygon points="{}" fill="{f}"/>"#, estrella(12.0, 12.4, 7.6, 3.2, -90.0)))?;
             boton(j, "restore", |f| format!(r#"<polygon points="{}" fill="{f}"/>"#, estrella(12.0, 12.4, 6.0, 4.2, 90.0)))?;
             boton(j, "keepabove", |f| format!(r#"<polygon points="12.6,6 17.6,16 6,16" fill="{f}"/>"#))?;
@@ -338,7 +355,11 @@ fn ventanas(j: Juego) -> Result<()> {
     }
     escribir(a.join("metadata.desktop"), desktop_ventanas(j.id(), j.nombre()))?;
     escribir(a.join("metadata.json"), meta_ventanas(j.id(), j.nombre()))?;
-    let rc = if j == Juego::P5 { aurorae_rc("246,244,239", "140,135,130") } else { aurorae_rc("234,246,255", "109,127,166") };
+    let rc = match j {
+        Juego::P5 => aurorae_rc("246,244,239", "140,135,130"),
+        Juego::P3 => aurorae_rc("234,246,255", "109,127,166"),
+        Juego::M(_) => aurorae_rc(&rgb(PAPEL), &rgb(j.c("#777777"))),
+    };
     escribir(a.join(format!("{}rc", j.id())), rc)
 }
 
@@ -390,6 +411,13 @@ fn konsole(j: Juego) -> Result<()> {
             "#0c1a3c",
             "0.9",
         ),
+        // los colores de siempre, para que la consola se lea igual con cualquier héroe
+        Juego::M(p) => (
+            [&p.negro, "#ff5f66", "#6fd38a", &p.segundo, "#5aa9ff", "#d08cff", "#5fd7e0", PAPEL],
+            [j.c("#777777"), "#ff8a90", "#a0e8b0", "#ffe9a0", "#8fc6ff", "#e2b8ff", "#9cecf0", "#ffffff"],
+            j.c("#1a1a1a"),
+            "0.93",
+        ),
     };
     let mut k = consola("Background", j.c(NEGRO)) + &consola("BackgroundIntense", fondo2) + &consola("Foreground", j.c(BLANCO)) + &consola("ForegroundIntense", "#ffffff");
     for i in 0..8 {
@@ -405,3 +433,13 @@ fn konsole(j: Juego) -> Result<()> {
 
 const ARRANQUE_P5: &str = include_str!("arranque/persona5.qml");
 const ARRANQUE_P3: &str = include_str!("arranque/persona3.qml");
+
+fn arranque_marvel(p: &Paleta) -> String {
+    include_str!("arranque/marvel.qml")
+        .replace("@color", &p.color)
+        .replace("@hondo", p.c("#8f000c"))
+        .replace("@negro", &p.negro)
+        .replace("@papel", PAPEL)
+        .replace("@segundo", &p.segundo)
+        .replace("@nombre", &p.nombre.to_uppercase())
+}

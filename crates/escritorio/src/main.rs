@@ -565,6 +565,7 @@ Uso: escritorio <orden>
   borrar <perfil>       lo manda a ~/.local/share/escritorios/.papelera
   opciones <perfil>     widgets y ajustes de la barra (JSON)
   ajustar <perfil> clave=valor…   enciende o apaga widgets (p. ej. hud=1 ocultar=siempre)
+  tema                  vuelve a aplicar los colores, ventanas y cursor del perfil activo, sin reiniciar Plasma
   deshacer <perfil>     vuelve a como estaba antes del último ajuste
   exportar <perfil> [archivo]     lo guarda sin datos personales, para compartirlo
   importar <archivo>    añade un escritorio compartido
@@ -601,6 +602,20 @@ fn main() -> Result<()> {
             Ok(())
         }
         Some("ajustar") => with_lock(|| customize(arg.context("falta el perfil")?, &a[2..])),
+        Some("tema") => with_lock(|| {
+            let files = profile(&current()).join("archivos");
+            apply_theme(&files)?;
+            notify(&files);
+            // Plasma vigila plasmarc y pierde uno de cada dos avisos si el archivo se sustituye, como hace KConfig:
+            // se reescribe en su sitio, cuando ya lo vigila otra vez, para que se repinte en vivo.
+            let rc = config().join("plasmarc");
+            let text = read(&rc);
+            for _ in 0..2 {
+                std::thread::sleep(Duration::from_millis(250));
+                fs::write(&rc, &text)?;
+            }
+            Ok(())
+        }),
         Some("deshacer") => with_lock(|| undo(arg.unwrap_or(&current()))),
         Some("exportar") => {
             let n = arg.context("falta el perfil")?;

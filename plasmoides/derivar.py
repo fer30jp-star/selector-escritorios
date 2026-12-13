@@ -145,3 +145,32 @@ t=re.sub(r' *for \(const \[x, y, r, k\] of \[\[\.47[^\n]*\n','''                
 ''',t,count=1)
 assert 'MEMENTO' in t and '#fff0a0' in t
 put('menu','Persona 3 Menú','Menú a pantalla completa','Application Launchers',t,icono3('menu'),'p3')
+
+# ================================================================ Marvel: el mismo diseño con los colores del héroe elegido, que salen de Pal
+MAR={'#f6f4ef':'Pal.papel','#e60012':'Pal.color','#0b0b0b':'Pal.negro','#ffcf3f':'Pal.segundo','#8f000c':'Pal.hondo','#9a9590':'Pal.suave','#77736e':'Pal.suave','#777':'Pal.suave','#ff4a58':'Pal.claro',
+ '#ff1f3d':'Pal.claro','#4a4744':'Pal.gris(0.3)','#3a3a3a':'Pal.gris(0.2)','#1d1d1d':'Pal.placa','#151515':'Pal.placa','#101010':'Pal.negro','#d80b0b0b':'Qt.alpha(Pal.negro, 0.85)','#cc0b0b0b':'Qt.alpha(Pal.negro, 0.8)',
+ '#9a080808':'Qt.alpha(Pal.negro, 0.6)','#e6161616':'Qt.alpha(Pal.placa, 0.9)'}
+def mar(p,f='main'):
+    t=open(f'p5.{p}/contents/ui/{f}.qml').read()
+    t=re.sub(r'"(#[0-9a-f]+)"',lambda m:MAR.get(m[1],m[0]),t)
+    t=re.sub(r'"rgba\(230,0,18,([.\d]+)\)"',r'Pal.a(Pal.color, \1)',t)
+    # los lienzos se vuelven a pintar al cambiar de héroe
+    t=re.sub(r'^( *)(Canvas \{[^\n]*)$',r'\1\2\n\1    readonly property color _c: Pal.color; on_CChanged: requestPaint(); readonly property color _s: Pal.segundo; on_SChanged: requestPaint()',t,flags=re.M)
+    return t.replace('"Anton"','"Bangers"')
+# las chapas de la barra son las de Persona 5 con fondo del héroe
+def chapa(p): return re.sub(r' *Image \{[^\n]*source: "icono\.svg"[^\n]*\n',lambda m:m[0].split('Image')[0]+'Icono { anchors.fill: parent; nombre: "%s"; sobre: parent.containsMouse }\n'%p,mar(p),count=1)
+t=chapa('waywallen')
+for a,b in (('"Persona 5"','"Marvel"'),('"@persona5"','"marvel-"'),('Workshop P5','Workshop'),("'persona 5'","'marvel'")): t=sub(t,a,b)
+put('waywallen','Marvel Fondos','Cambia los fondos de Waywallen','Utilities',t,None,'mar')
+put('launchers','Marvel Lanzadores','Steam, Heroic, Epic y compañía','Application Launchers',chapa('launchers'),None,'mar')
+pantalla(mar('juegos','JuegosPantalla'),'mar'); put('juegos','Marvel Juegos','Todos tus juegos, por tienda','Application Launchers',chapa('juegos'),None,'mar')
+put('reloj','Marvel Reloj','Hora, fecha y calendario','Date and Time',mar('reloj'),None,'mar')
+put('calendario','Marvel Calendario','Fecha, hora y tus plazos','Date and Time',mar('calendario'),None,'mar')
+t=mar('menu')
+t=sub(t,'size: 74*scr.u; text: "PHANTOM"','size: Math.min(82, 1500/Math.max(1, text.length))*scr.u; text: (Pal.heroe.nombre || "Marvel").toUpperCase()')
+t=re.sub(r' *Image \{[^\n]*source: "icono\.svg"[^\n]*\n','        Chapa { anchors.fill: parent; capas: Pal.heroe.emblema; scale: btn.containsMouse ? 1.15 : 1; rotation: btn.containsMouse ? -10 : 0; Behavior on scale { NumberAnimation { duration: 90 } } }\n',t,count=1)
+t=sub(t,'["FONDOS",','["HÉROE AL AZAR", () => exec("\\"$HOME/.local/bin/temas\\" heroe azar")],\n                ["FONDOS",')
+# una entrada más: la lista se aprieta un poco
+t=sub(t,'[74,66,62,66,62,70,60,56,64][index]','[70,62,60,62,60,64,64,58,56,62][index]'); t=sub(t,'[90,150,110,170,120,180,130,100,160][index]','[90,150,110,170,120,180,130,160,100,160][index]')
+t=sub(t,'(190+index*92)*scr.u','(176+index*(win.entries.length > 9 ? 84 : 92))*scr.u'); t=sub(t,'[-5,-2,-6,-3,-5,-2,-6,-3,-5][index]','[-5,-2,-6,-3,-5,-2,-4,-6,-3,-5][index]')
+put('menu','Marvel Menú','Menú a pantalla completa','Application Launchers',t,None,'mar')

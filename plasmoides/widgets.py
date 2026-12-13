@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera los widgets de `base/` en todas las estéticas (p5, p3, nar, esc, cae), cada uno con su página de ajustes."""
+"""Genera los widgets de `base/` en todas las estéticas (p5, p3, nar, esc, cae, mar), cada uno con su página de ajustes."""
 import os, re, json, html
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 B=lambda d,l:('Bool',d,l); I=lambda d,l,a,b:('Int',d,l,a,b); C=lambda d,l,*o:('String',d,l,o); X=lambda d,l:('Texto',d,l)  # X: texto libre
@@ -23,7 +23,7 @@ W={ # id: nombre, descripción, icono, categoría, ajustes
  'notas':('Notas','Un cuaderno a mano en el escritorio','knotes','Utilities',{'letra':I(20,'Tamaño de letra',10,48),**MARCO,'texto':('Oculto','','')}),
 }
 MENU={k:B(True,'Mostrar '+n) for k,n in (('juegos','Juegos'),('internet','Internet'),('archivos','Archivos'),('comandos','la página de comandos'),('fondos','Fondos'),('ajustes','Ajustes'))}|{k:B(True,'Comando: '+n) for k,n in AC if k in 'bloquear captura silencio noche ventanas terminal monitor personalizar'.split()}
-TEMAS={'p5':'Persona 5','p3':'Persona 3','nar':'Naruto','esc':'Sobrio','cae':'Caelestia'}
+TEMAS={'p5':'Persona 5','p3':'Persona 3','nar':'Naruto','esc':'Sobrio','cae':'Caelestia','mar':'Marvel'}
 CAB='''import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC

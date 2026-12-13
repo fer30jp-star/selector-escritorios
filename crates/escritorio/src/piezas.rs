@@ -19,6 +19,7 @@ const fn p(id: &'static str, nombre: &'static str, descripcion: &'static str, gr
 
 pub const PIEZAS: &[Pieza] = &[
     p("corredor", "Mascota del CPU", "Corre más cuanto más trabaja tu equipo", "Barra", None),
+    p("heroe@barra", "Héroe en la barra", "Elige héroe desde la barra", "Barra", None),
     p("sonido@barra", "Sonido en la barra", "Lo que suena, en vivo; la rueda cambia el volumen", "Barra", None),
     p("juegos", "Juegos", "Todos tus juegos, por tienda", "Barra", None),
     p("launchers", "Lanzadores", "Steam, Heroic, Epic y compañía", "Barra", None),
@@ -34,6 +35,7 @@ pub const PIEZAS: &[Pieza] = &[
     p("acciones", "Acciones rápidas", "Bloquear, capturar, silenciar…", "Escritorio", Some((464, 352))),
     p("calendario", "Calendario", "Fecha, hora y tus plazos", "Escritorio", Some((560, 288))),
     p("kakejiku", "Pergamino del día", "Fecha y hora en vertical", "Escritorio", Some((208, 464))),
+    p("heroe", "Héroe", "Elige entre 100 héroes; cambia colores y fondo", "Escritorio", Some((352, 416))),
     p("plazo", "Cuenta atrás", "Días para tu próxima fecha", "Escritorio", Some((336, 192))),
     p("temporizador", "Temporizador", "Concentración y descanso", "Escritorio", Some((336, 256))),
     p("misiones", "Misiones", "Pendientes con experiencia", "Escritorio", Some((400, 448))),
@@ -74,7 +76,7 @@ impl Perfil {
         format!("[Containments][{c}]")
     }
 
-    /// Estética del perfil, según su menú: p5, p3, nar, cae o esc.
+    /// Estética del perfil, según su menú: p5, p3, nar, cae, mar o esc.
     pub fn tema(&self) -> String {
         self.applets().iter().find_map(|a| a.plugin.strip_suffix(".menu")).unwrap_or("esc").to_string()
     }
@@ -115,8 +117,8 @@ impl Perfil {
         self.applets()
             .into_iter()
             .filter(|a| {
-                let ok = a.plugin.split_once('.').is_some_and(|(t, n)| matches!(t, "p5" | "p3" | "nar" | "esc" | "cae") && n == base(pieza.id));
-                ok && (base(pieza.id) != "sonido" || barras.contains(&a.cont) == en_barra)
+                let ok = a.plugin.split_once('.').is_some_and(|(t, n)| matches!(t, "p5" | "p3" | "nar" | "esc" | "cae" | "mar") && n == base(pieza.id));
+                ok && (!matches!(base(pieza.id), "sonido" | "heroe") || barras.contains(&a.cont) == en_barra)
             })
             .collect()
     }

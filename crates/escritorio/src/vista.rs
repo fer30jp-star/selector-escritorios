@@ -68,7 +68,7 @@ pub fn capturar(dir: &Path, out: &Path, fondo: Option<&str>) -> Result<()> {
         .status()
         .context("ejecutar kwin_wayland")?;
     // errores de los widgets propios, para verlos al probarlos a mano
-    for l in read(&registro).lines().filter(|l| ["p5.", "p3.", "nar.", "esc.", "cae."].iter().any(|w| l.contains(&format!("plasmoids/{w}")))) {
+    for l in read(&registro).lines().filter(|l| ["p5.", "p3.", "nar.", "esc.", "cae.", "mar."].iter().any(|w| l.contains(&format!("plasmoids/{w}")))) {
         eprintln!("{l}");
     }
     if !out.metadata().is_ok_and(|m| m.len() > 0) {

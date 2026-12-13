@@ -9,6 +9,16 @@ Escritorios completos e intercambiables: paneles, widgets, tema, cursor, ventana
 - **Compartir / Importar**: un archivo `.escritorio` sin datos personales (ni notas, ni accesos, ni clima, ni rutas).
 - Clic derecho en un widget → Configurar: colores, marco, opacidad y demás. «Mover y redimensionar» los recoloca.
 
+## Marvel: elige tu héroe
+El escritorio «marvel» toma los colores, el emblema y el fondo de uno de sus 100 héroes. Se elige en el widget «Héroe»
+(en la barra o en el escritorio) o con `temas heroe <id>`; `temas heroe azar` pone uno cualquiera. El cambio es inmediato.
+
+Para añadir los tuyos, escribe una línea por héroe en `~/.local/share/escritorios/heroes.txt`:
+`mi-heroe | Mi Héroe | #1f5fa8 | #ffcf3f | rayo | Mi equipo` (los emblemas están en `crates/temas/src/marvel/emblemas.txt`).
+
+Los emblemas y fondos son dibujos geométricos propios: no hay logotipos ni ilustraciones de Marvel. Los nombres de los
+personajes pertenecen a sus dueños; este proyecto es de aficionados y no tiene relación con ellos.
+
 ## Para otro equipo
 `cargo empaquetar` crea `dist/selector-escritorios.tar.gz`. Quien lo reciba lo extrae y ejecuta `./instalar`: necesita
 KDE Plasma 6 (x86_64, de este año) y `python3`; Waywallen es opcional. Su escritorio queda guardado como «original».
@@ -21,8 +31,8 @@ Para quitarlo: `./desinstalar`.
 | `crates/selector` | Pantalla para elegir, duplicar, renombrar y borrar escritorios |
 | `crates/sonido` | Niveles de lo que suena para la barra de sonido; solo corre mientras se ve |
 | `crates/juegos` | Reúne los juegos de Steam, Heroic, Lutris, Prism, Roblox y emuladores, y los lanza |
-| `plasmoides` | Widgets: `p5.*` (Persona 5), `p3.*` (Persona 3), `nar.*` (Naruto), `cae.*` (Caelestia, claro y oscuro) y `esc.*` (sobrios); `derivar.py` genera p3, cae y esc; `comun*` son piezas compartidas |
-| `plasmoides/base` | Un solo código por widget; `widgets.py` lo genera en las cinco estéticas con su página de ajustes |
+| `plasmoides` | Widgets: `p5.*` (Persona 5), `p3.*` (Persona 3), `nar.*` (Naruto), `cae.*` (Caelestia, claro y oscuro), `mar.*` (Marvel) y `esc.*` (sobrios); `derivar.py` genera p3, cae, mar y esc; `comun*` son piezas compartidas |
+| `plasmoides/base` | Un solo código por widget; `widgets.py` lo genera en las seis estéticas con su página de ajustes |
 | `perfiles` | Escritorios listos para compartir |
 | `crates/temas` | Genera los temas (colores, Plasma, ventanas, cursor…), los fondos y los perfiles; `temas` sin argumentos muestra la ayuda |
 | `crates/widgets` | En pruebas: los widgets en Rust, fuera de Plasma; aún no se instala |

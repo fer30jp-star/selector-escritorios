@@ -1,0 +1,102 @@
+# id | nombre | color principal | segundo color | emblema | grupo
+# Puedes añadir los tuyos, con este mismo formato, en ~/.local/share/escritorios/heroes.txt
+iron-man | Iron Man | #b3121d | #f2b632 | reactor | Vengadores
+capitan-america | Capitán América | #1f4e9e | #e23b3b | escudo | Vengadores
+thor | Thor | #2f5d8c | #e8c25a | martillo | Vengadores
+hulk | Hulk | #3f8f2f | #8a4fc0 | puno | Vengadores
+black-widow | Black Widow | #a3121f | #c9ced6 | arena | Vengadores
+hawkeye | Hawkeye | #6b2fa0 | #c9a8f0 | flecha | Vengadores
+spider-man | Spider-Man | #d0181f | #3f7de0 | arana | Nueva York
+miles-morales | Miles Morales | #c4122f | #ff5a6e | telarana | Nueva York
+spider-gwen | Spider-Gwen | #d62f86 | #5fe0d8 | telarana | Nueva York
+spider-man-2099 | Spider-Man 2099 | #23409a | #ff3b3b | arana | Nueva York
+spider-woman | Spider-Woman | #c8201c | #ffd23f | arana | Nueva York
+silk | Silk | #b01c3a | #e9e2d8 | telarana | Nueva York
+doctor-strange | Doctor Strange | #1f5f9e | #ff9a2e | mandala | Místicos
+wong | Wong | #8a3b1c | #f2c14e | mandala | Místicos
+bruja-escarlata | Bruja Escarlata | #b3122e | #ff5fa0 | corona | Vengadores
+vision | Vision | #9e1f3f | #f7d24a | gema | Vengadores
+black-panther | Black Panther | #4b2e83 | #c8c6e8 | huella | Wakanda
+shuri | Shuri | #5a34b0 | #4fe3e0 | huella | Wakanda
+okoye | Okoye | #a81f24 | #e0b04a | lanza | Wakanda
+falcon | Falcon | #b5202a | #d8dde6 | alas | Vengadores
+soldado-de-invierno | Soldado de Invierno | #3d4f66 | #d8382f | estrella | Vengadores
+war-machine | War Machine | #4a5058 | #ff4b3e | reactor | Vengadores
+iron-heart | Ironheart | #c02a4a | #ff9ed0 | reactor | Vengadores
+ant-man | Ant-Man | #a81a1a | #b9c2cc | hormiga | Vengadores
+wasp | Wasp | #b8860f | #ffe14a | avispa | Vengadores
+stature | Stature | #7a2fae | #ff6f6f | hormiga | Jóvenes Vengadores
+capitana-marvel | Capitana Marvel | #bf1e2e | #ffc93c | nova | Vengadores
+ms-marvel | Ms. Marvel | #1c5fb0 | #ffcb3d | rayo | Jóvenes Vengadores
+photon | Photon | #3c4fae | #f4f1ff | nova | Vengadores
+quasar | Quasar | #8f5a12 | #ffd76a | nova | Cósmicos
+nova | Nova | #26459c | #ffd400 | cohete | Cósmicos
+star-lord | Star-Lord | #9c2f24 | #58c4e8 | mascara | Guardianes
+gamora | Gamora | #2f7d4a | #e65aa8 | espadas | Guardianes
+drax | Drax | #4d7a5a | #e0392b | espadas | Guardianes
+rocket | Rocket | #b0561a | #f0c48a | cohete | Guardianes
+groot | Groot | #6b4a2b | #8fcf5a | hoja | Guardianes
+mantis | Mantis | #2e8a57 | #f7a6d0 | onda | Guardianes
+nebula | Nebula | #2f5fb8 | #b48cff | engranaje | Guardianes
+adam-warlock | Adam Warlock | #a3231f | #ffcf57 | gema | Cósmicos
+silver-surfer | Silver Surfer | #5b6b7c | #e6f1fa | planeta | Cósmicos
+beta-ray-bill | Beta Ray Bill | #a8541c | #e8d27a | martillo | Asgard
+valkiria | Valkiria | #3a6ea5 | #f0f0e0 | alas | Asgard
+lady-sif | Lady Sif | #a02b3a | #cfd6de | espadas | Asgard
+heimdall | Heimdall | #93690f | #ffb62e | ojo | Asgard
+jane-foster | Jane Foster | #8c1c2b | #a9d4f5 | rayo | Asgard
+hercules | Hércules | #8f5f1e | #7fd06a | puno | Vengadores
+wonder-man | Wonder Man | #a3201c | #d05aff | estrella | Vengadores
+she-hulk | She-Hulk | #2f8f4e | #c77dff | puno | Vengadores
+mr-fantastico | Mr. Fantástico | #1f6fb5 | #dbe8f4 | atomo | Cuatro Fantásticos
+mujer-invisible | Mujer Invisible | #2f86c0 | #ffe08a | onda | Cuatro Fantásticos
+antorcha-humana | Antorcha Humana | #d04a0c | #ffd23a | llama | Cuatro Fantásticos
+la-mole | La Mole | #bf5a14 | #66b7f0 | cubo | Cuatro Fantásticos
+daredevil | Daredevil | #a30d16 | #ff5348 | cuernos | Nueva York
+elektra | Elektra | #b8142a | #e0c9a6 | tridente | Nueva York
+jessica-jones | Jessica Jones | #4a3f78 | #b7a3e0 | ojo | Nueva York
+luke-cage | Luke Cage | #8a6a0c | #ffdb4d | puno | Nueva York
+iron-fist | Iron Fist | #1f7a44 | #ffd34a | puno | Nueva York
+punisher | Punisher | #4c4f55 | #f2f2f2 | calavera | Nueva York
+moon-knight | Moon Knight | #56616e | #f7f3dc | luna | Místicos
+blade | Blade | #7d1220 | #b7bcc4 | colmillos | Místicos
+ghost-rider | Ghost Rider | #c74a08 | #ffb02e | calavera | Místicos
+elsa-bloodstone | Elsa Bloodstone | #b02a3c | #ff8a4a | gema | Místicos
+man-thing | Man-Thing | #3c6e3a | #ff4f3a | hoja | Místicos
+hombre-lobo | Hombre Lobo | #6a3f20 | #f0d9a0 | garras | Místicos
+venom | Venom | #3a4152 | #ffffff | colmillos | Nueva York
+wolverine | Wolverine | #a8790a | #4aa8ff | garras | X-Men
+x-23 | X-23 | #3f4a55 | #f5c518 | garras | X-Men
+ciclope | Cíclope | #264a9c | #ff3030 | ojo | X-Men
+jean-grey | Jean Grey | #2c7d4a | #ffc23d | fenix | X-Men
+fenix | Fénix | #c2410c | #ffcf40 | fenix | X-Men
+tormenta | Tormenta | #3b4a7a | #dff3ff | rayo | X-Men
+bestia | Bestia | #2454b0 | #f0c23a | adn | X-Men
+hombre-de-hielo | Hombre de Hielo | #2f86b8 | #c8f2ff | copo | X-Men
+angel | Ángel | #2b6cb0 | #f7f7f7 | alas | X-Men
+arcangel | Arcángel | #3b3f9a | #c25cff | alas | X-Men
+profesor-x | Profesor X | #3f5a3c | #f0d060 | onda | X-Men
+rondador-nocturno | Rondador Nocturno | #3a2f9e | #ff4a4a | cuernos | X-Men
+coloso | Coloso | #b0281e | #d9dee5 | engranaje | X-Men
+kitty-pryde | Kitty Pryde | #4a56b8 | #ffd84a | diamante | X-Men
+rogue | Rogue | #2f7a3c | #f5e04a | adn | X-Men
+gambito | Gámbito | #a01c6c | #ff7ad0 | naipe | X-Men
+jubilo | Júbilo | #c78a00 | #ff4fa3 | nova | X-Men
+psylocke | Psylocke | #7a2fb8 | #f29bff | mariposa | X-Men
+bishop | Bishop | #2a4d8f | #ffb13b | engranaje | X-Men
+cable | Cable | #54616b | #ff9d2e | reactor | X-Force
+deadpool | Deadpool | #a8101a | #f0f0f0 | diana | X-Force
+domino | Domino | #3c3f46 | #8fb8ff | domino | X-Force
+emma-frost | Emma Frost | #5a7fa8 | #f3f8ff | diamante | X-Men
+magik | Magik | #b5791a | #ffe9a8 | espadas | X-Men
+havok | Havok | #404a63 | #ff7a3d | onda | X-Men
+polaris | Polaris | #1f8a5a | #a8ffd0 | iman | X-Men
+dazzler | Dazzler | #4f7dc9 | #ffb8ec | estrella | X-Men
+sunspot | Sunspot | #b3540e | #ffe45c | sol | X-Men
+namor | Namor | #147a6e | #f2cc5a | tridente | Atlantis
+shang-chi | Shang-Chi | #b31b1b | #ffa63d | anillos | Vengadores
+kate-bishop | Kate Bishop | #7c35b5 | #ff9ad5 | diana | Jóvenes Vengadores
+wiccan | Wiccan | #a3243b | #6fd0ff | rayo | Jóvenes Vengadores
+echo | Echo | #8b5a2b | #f2ece0 | onda | Nueva York
+america-chavez | América Chávez | #2456a8 | #ff5f7a | estrella | Jóvenes Vengadores
+squirrel-girl | Squirrel Girl | #8a5426 | #ffc98a | huella | Vengadores

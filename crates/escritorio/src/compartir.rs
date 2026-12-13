@@ -10,7 +10,7 @@ const ACT: &str = "@ACTIVIDAD@";
 const CASA: &str = "@CASA@";
 
 fn nuestro(plugin: &str) -> bool {
-    ["p5.", "p3.", "nar.", "esc.", "cae."].iter().any(|p| plugin.starts_with(p))
+    ["p5.", "p3.", "nar.", "esc.", "cae.", "mar."].iter().any(|p| plugin.starts_with(p))
 }
 
 /// Widgets ajenos que cualquier Plasma 6 trae y no guardan nada personal.
@@ -218,7 +218,7 @@ pub fn importar(file: &Path) -> Result<String> {
         textos[1].1 = "[PlasmaViews]\nimportado=1\n".into();
     }
     // Sin Waywallen, el fondo es la imagen del tema si está instalada.
-    let img = v["perfil"]["imagen"].as_str().filter(|s| !s.contains('/')).map(|s| home().join("Pictures/Wallpapers").join(s)).filter(|p| p.exists());
+    let img = v["perfil"]["imagen"].as_str().filter(|s| Path::new(s).components().all(|c| matches!(c, std::path::Component::Normal(_)))).map(|s| home().join("Pictures/Wallpapers").join(s)).filter(|p| p.exists());
     if let (false, Some(img)) = (way, img) {
         let mut ini = Ini::parse(&textos[0].1);
         let conts: Vec<String> = ini.sections.iter().map(|s| s.0.clone()).filter(|h| partes(h).len() == 2 && ini.get(h, "wallpaperplugin") == Some("org.kde.image")).collect();

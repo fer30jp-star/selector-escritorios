@@ -10,6 +10,7 @@ use regex::Regex;
 use serde_json::Value;
 
 use crate::comun::{casa, compartido, escribir};
+use crate::marvel::{self, Heroe};
 use crate::paneles::*;
 
 const APPLETS: &str = "plasma-org.kde.plasma.desktop-appletsrc";
@@ -100,7 +101,7 @@ impl Perfil {
         if t.id == "Persona5" {
             self.cambiar(&[("kcminputrc", "[Mouse]", "cursorSize", "48")])?;
         }
-        if t.id.starts_with("Persona") {
+        if t.id.starts_with("Persona") || t.id.starts_with(marvel::PREFIJO) {
             self.cambiar(&[("ksplashrc", "[KSplash]", "Engine", "KSplashQML")])?;
         }
         self.cambiar(&[("ksplashrc", "[KSplash]", "Theme", t.id)])?;
@@ -183,6 +184,7 @@ pub fn crear(tema: &str, forzar: bool) -> Result<()> {
         "persona3" => persona3(forzar),
         "naruto" => naruto(forzar),
         "caelestia" => caelestia(forzar),
+        "marvel" => crear_marvel(forzar),
         _ => bail!("no conozco el tema «{tema}»"),
     }
 }
@@ -522,6 +524,156 @@ fn paneles_caelestia(p: &Perfil, claro: bool) -> Result<()> {
     }
     colocar(&mut s, &d, &geo);
     p.guardar(APPLETS, &s)
+}
+
+// ---------------------------------------------------------------- Marvel
+
+/// Deja instalado el tema del héroe y quita los que ya no se usan.
+fn instalar_heroe(h: &Heroe) -> Result<()> {
+    marvel::limpiar(&h.id)?;
+    // dura lo que el programa: los temas guardan referencias a sus colores
+    crate::persona::generar(crate::persona::Juego::M(Box::leak(Box::new(h.paleta()))))
+}
+
+/// Héroe de un perfil guardado.
+fn heroe_de(perfil: &str) -> Option<String> {
+    let t = fs::read_to_string(raiz().ok()?.join(perfil).join("archivos/plasmarc")).ok()?;
+    marvel::de_plasmarc(&t)
+}
+
+/// El tema del héroe que tenga el perfil, o el de entrada.
+pub fn tema_marvel() -> Result<()> {
+    let id = marvel::puesto()?.or_else(|| heroe_de("marvel"));
+    let h = id.and_then(|i| marvel::buscar(&i).ok()).map_or_else(|| marvel::buscar(marvel::INICIAL), Ok)?;
+    instalar_heroe(&h)
+}
+
+impl Perfil {
+    /// Viste el perfil con el tema del héroe.
+    fn heroe(&self, h: &Heroe, iconos: &str) -> Result<()> {
+        self.tema(&Tema {
+            id: &h.tema(),
+            iconos,
+            contraste: "6",
+            letra: "Bangers,13,-1,5,400,0,0,0,0,0,0,0,0,0,0,1",
+            bloqueo: &format!("Marvel/{}", h.fondo()),
+        })?;
+        let v = serde_json::json!({"titulo": "Marvel", "descripcion": h.nombre, "acento": h.paleta().color, "imagen": format!("Marvel/{}.png", h.fondo())});
+        escribir(self.dir.join("perfil.json"), v.to_string())
+    }
+}
+
+fn crear_marvel(forzar: bool) -> Result<()> {
+    if existe("marvel", forzar)? {
+        bail!("El perfil marvel ya existe (usa --forzar para rehacerlo).");
+    }
+    no_en_uso("marvel")?;
+    let h = marvel::buscar(marvel::INICIAL)?;
+    let p = Perfil::copiar("persona5", "marvel", &["deshacer", "vista.png", "perfil.json", "fondos", "piezas.json"])?;
+    let mut s = p.leer(APPLETS)?;
+    for a in s.applets() {
+        if let Some(x) = a.plugin.strip_prefix("p5.") {
+            s.poner(&applet(&a.cont, &a.id), "plugin", &format!("mar.{x}"));
+        }
+    }
+    // el selector de héroe, junto al menú de cada barra y en grande en el escritorio principal
+    for m in s.applets().into_iter().filter(|a| a.plugin == "mar.menu") {
+        s.anadir(&m.cont, "mar.heroe", Some(&m.id));
+    }
+    let d = buscar(&s.applets(), "el calendario p5.calendario", |a| a.plugin == "mar.calendario")?.cont;
+    let n = s.crear(&d, "mar.heroe");
+    for l in s.seccion(&cont(&d)).iter_mut().filter(|l| l.starts_with("ItemGeometries")) {
+        *l += &format!("Applet-{n}:1552,432,352,416,0;");
+    }
+    p.guardar(APPLETS, &s)?;
+    instalar_heroe(&h)?;
+    p.heroe(&h, "Tela-circle-black-dark")?;
+    poner_fondo(&p, &h, false)?;
+    println!("perfil marvel creado");
+    Ok(())
+}
+
+/// Busca el fondo del héroe en Waywallen; si aún no lo conoce, lo dibuja y le pide que busque otra vez.
+fn id_fondo(h: &Heroe) -> Result<String> {
+    let nombre = h.fondo();
+    let busca = || -> Result<Option<String>> {
+        Ok(wwrs(&["list", "--json", "--limit", "5000", "-s", &nombre])?.iter().find(|x| x["name"] == nombre.as_str()).map(|x| valor(&x["id"])))
+    };
+    let nuevo = crate::fondos::marvel::imagenes(std::slice::from_ref(h), false)? > 0;
+    if let Some(id) = busca()?.filter(|_| !nuevo) {
+        return Ok(id);
+    }
+    Command::new(casa()?.join(".local/bin/wwrs")).arg("scan").output()?;
+    for _ in 0..40 {
+        if let Some(id) = busca()? {
+            return Ok(id);
+        }
+        std::thread::sleep(std::time::Duration::from_millis(250));
+    }
+    bail!("Waywallen no encontró el fondo «{nombre}»")
+}
+
+fn poner_fondo(p: &Perfil, h: &Heroe, en_vivo: bool) -> Result<()> {
+    if !casa()?.join(".local/bin/wwrs").exists() {
+        // sin Waywallen, el fondo lo pone Plasma
+        crate::fondos::marvel::imagenes(std::slice::from_ref(h), false)?;
+        if en_vivo {
+            Command::new("plasma-apply-wallpaperimage").arg(crate::fondos::marvel::archivo(h)?).output().context("no pude cambiar el fondo")?;
+        }
+        return Ok(());
+    }
+    let id = id_fondo(h)?;
+    let mut t = String::new();
+    for d in wwrs(&["displays", "--json"])? {
+        t += &format!("{} {id}\n", valor(&d["key"]));
+        if en_vivo {
+            Command::new(casa()?.join(".local/bin/wwrs")).args(["apply", &id, "-d", &valor(&d["id"])]).output()?;
+        }
+    }
+    // sin monitores a la vista se queda lo que hubiera
+    if t.is_empty() { Ok(()) } else { escribir(p.dir.join("fondos"), t) }
+}
+
+pub fn heroe_puesto() -> Result<()> {
+    let id = marvel::puesto()?.or_else(|| heroe_de("marvel")).unwrap_or_else(|| marvel::INICIAL.into());
+    println!("{}", marvel::buscar(&id)?.json()?);
+    Ok(())
+}
+
+/// Cambia el héroe del escritorio en uso, si es de Marvel, o del perfil «marvel».
+pub fn heroe(id: &str) -> Result<()> {
+    let actual = en_uso()?;
+    let nombre = if heroe_de(&actual).is_some() { actual.as_str() } else { "marvel" };
+    let en_vivo = nombre == actual;
+    let antes = heroe_de(nombre).with_context(|| format!("«{nombre}» no es un escritorio de Marvel: créalo con «temas perfil marvel»"))?;
+    let h = if id == "azar" {
+        let mut v = marvel::todos()?;
+        v.retain(|h| h.id != antes);
+        let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.subsec_nanos() as usize / 1000;
+        v.swap_remove(t % v.len())
+    } else {
+        marvel::buscar(id)?
+    };
+    let escritorio = |a: &[&str]| -> Result<()> {
+        let o = Command::new(casa()?.join(".local/bin/escritorio")).args(a).output().context("no pude ejecutar ~/.local/bin/escritorio")?;
+        if !o.status.success() {
+            bail!("{}", String::from_utf8_lossy(&o.stderr).trim());
+        }
+        Ok(())
+    };
+    if en_vivo {
+        escritorio(&["guardar", nombre])?; // que no se pierda lo que hayas cambiado a mano
+    }
+    let p = guardado(nombre)?;
+    instalar_heroe(&h)?;
+    let iconos = p.leer("kdeglobals")?.dar("[Icons]", "Theme").unwrap_or("Tela-circle-black-dark").to_string();
+    p.heroe(&h, &iconos)?;
+    if en_vivo {
+        escritorio(&["tema"])?;
+    }
+    poner_fondo(&p, &h, en_vivo)?;
+    println!("{}", h.nombre);
+    Ok(())
 }
 
 // ---------------------------------------------------------------- retoques a perfiles guardados
