@@ -65,6 +65,10 @@ __pycache__/
 /plasmoides/p5.sonido/
 /plasmoides/nar.sonido/
 /plasmoides/*/contents/ui/Espectro.qml
+/plasmoides/*/contents/ui/Clima.qml
+/plasmoides/*/contents/ui/ProveedorClima.qml
+/plasmoides/p5.tiempo/
+/plasmoides/nar.tiempo/
 dist/
 
 # Persona 3: todo lo genera derivar.py y widgets.py
