@@ -63,7 +63,7 @@ print(JSON.stringify({ estetica: pre, lado: !b ? "" : b.location === "left" ? "i
         "izquierda" | "derecha" => format!(
             r#"var b = barra();
 if (!b) {{ b = new Panel; b.addWidget(pre + ".lateral") }}
-b.location = "{}"; b.height = 330; b.hiding = "none"; b.floating = true;
+b.location = "{}"; b.height = 250; b.hiding = "none"; b.floating = true; b.lengthMode = "fit"; b.alignment = "center";
 print("ok")"#,
             if que == "izquierda" { "left" } else { "right" }
         ),
