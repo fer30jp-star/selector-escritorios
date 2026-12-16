@@ -99,6 +99,8 @@ Kicker.DashboardWindow {
                 required property int index
                 required property var modelData
                 readonly property bool cur: grid.currentIndex === index && (win.enRejilla || hm.containsMouse)
+                readonly property var pn: datos.nivel(modelData.id)
+                onCurChanged: if (cur) datos.protondb(modelData)
                 width: grid.cellWidth; height: grid.cellHeight; z: cur ? 5 : 0
                 Item {
                     anchors.fill: parent; anchors.margins: 10*scr.u
@@ -113,10 +115,25 @@ Kicker.DashboardWindow {
                             T { anchors.fill: parent; anchors.margins: 5*scr.u; text: g.modelData.name.toUpperCase(); elide: Text.ElideRight; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; font.family: "Bebas Neue"; font.pixelSize: 22*scr.u } }
                         Skew { visible: !!keys.text || win.sel < 2; x: -6*scr.u; y: 6*scr.u; width: st.implicitWidth+30*scr.u; height: 26*scr.u; slant: 8*scr.u; color: "#0b0b0b"
                             T { id: st; anchors.centerIn: parent; text: datos.nombre(g.modelData.source).toUpperCase(); font.family: "Bebas Neue"; font.pixelSize: 17*scr.u; color: "#ffcf3f" } }
+                        // nota de ProtonDB
+                        Rectangle { visible: !!g.pn; anchors { top: parent.top; right: parent.right; margins: 6*scr.u } width: pt.implicitWidth+14*scr.u; height: 24*scr.u; radius: 3*scr.u; color: g.pn ? g.pn.color : "transparent"
+                            T { id: pt; anchors.centerIn: parent; text: g.pn ? g.pn.texto : ""; font.family: "Bebas Neue"; font.pixelSize: 17*scr.u; color: "#141414" } }
                     }
                 }
                 MouseArea { id: hm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onPositionChanged: { grid.currentIndex = g.index; win.enRejilla = true } onClicked: win.jugar(g.index) }
             }
+        }
+        // ProtonDB del juego elegido; clic: abre su página
+        T {
+            id: pdb
+            readonly property var juego: win.enRejilla ? win.lista[grid.currentIndex] : null
+            readonly property var pn: juego ? datos.nivel(juego.id) : null
+            visible: text !== ""
+            anchors { left: parent.left; bottom: parent.bottom; leftMargin: 500*scr.u; bottomMargin: 26*scr.u }
+            width: parent.width*0.45; elide: Text.ElideRight
+            text: !juego ? "" : pn ? "PROTONDB  " + pn.texto + "  ·  " + pn.detalle : !datos.consultable(juego) ? "" : datos.proton[juego.id] === null ? "PROTONDB  ·  CONSULTANDO…" : datos.proton[juego.id] ? "PROTONDB  ·  NO ESTÁ EN STEAM: SIN DATOS" : ""
+            font.family: "Bebas Neue"; font.pixelSize: 26*scr.u; color: pn ? pn.color : "#9a9590"
+            MouseArea { anchors.fill: parent; enabled: !!pdb.pn; cursorShape: Qt.PointingHandCursor; onClicked: { Qt.openUrlExternally(pdb.pn.url); win.close() } }
         }
         T { anchors.centerIn: grid; visible: win.lista.length === 0; horizontalAlignment: Text.AlignHCenter; text: keys.text ? "NO HAY NINGUNO CON ESE NOMBRE" : win.lanzador ? "ÁBRELO PARA VER SUS JUEGOS" : "NADA POR AQUÍ"; font.pixelSize: 40*scr.u }
         Item {

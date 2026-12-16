@@ -153,14 +153,14 @@ PlasmoidItem {
                 }
                 // pergamino con las aplicaciones
                 Pergamino {
-                    x: 1060*scr.u; y: 80*scr.u; width: scr.width-x-70*scr.u; height: scr.height-170*scr.u; varilla: 38*scr.u; abierto: Math.max(0.03, scr.abre)
+                    x: 1060*scr.u; y: 80*scr.u; width: scr.width-x-70*scr.u; height: scr.height-300*scr.u; varilla: 38*scr.u; abierto: Math.max(0.03, scr.abre)
                     MouseArea { anchors.fill: parent }
                     T { id: tit; anchors { top: parent.top; topMargin: 34*scr.u; horizontalCenter: parent.horizontalCenter } text: keys.text ? keys.text.toUpperCase()+"_" : win.titulo; width: parent.width*0.9; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideLeft; font.pixelSize: 34*scr.u; color: keys.text ? "#b54f00" : "#241a12" }
                     Rectangle { anchors { top: tit.bottom; topMargin: 10*scr.u; horizontalCenter: parent.horizontalCenter } width: parent.width*0.8; height: 3*scr.u; color: "#b89a63" }
                     GridView {
                         id: grid
                         anchors { left: parent.left; right: parent.right; top: tit.bottom; topMargin: 28*scr.u; leftMargin: 20*scr.u; rightMargin: 10*scr.u }
-                        height: scr.height-340*scr.u
+                        height: scr.height-470*scr.u
                         clip: true; cellWidth: Math.floor(width/4); cellHeight: 150*scr.u
                         onCountChanged: if (currentIndex < 0 && count > 0) currentIndex = 0
                         keyNavigationEnabled: false; highlightMoveDuration: 80
@@ -184,6 +184,16 @@ PlasmoidItem {
                             MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onPositionChanged: { grid.currentIndex = ap.index; win.listing = true } onClicked: grid.launch(ap.index) }
                         }
                     }
+                }
+                // aplicaciones en marcha: ir a ellas o silenciarlas
+                Activas {
+                    x: 1060*scr.u; y: scr.height-205*scr.u; width: scr.width-x-70*scr.u; height: 115*scr.u
+                    opacity: scr.abre
+                    u: scr.u; activo: win.visible; horizontal: true; radio: 8
+                    titulo: "EN MARCHA"; letra: "Reggae One"
+                    fondo: "#241a12"; texto: "#f7ecd2"; acento: "#e06000"; suave: "#c8b48a"
+                    onElegida: win.close()
+                    MouseArea { anchors.fill: parent; z: -1 }
                 }
                 T { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 28*scr.u } text: "ESCRIBE PARA BUSCAR   ·   FLECHAS Y ENTER   ·   TAB PASA AL PERGAMINO   ·   ESC"; font.family: "Reggae One"; font.pixelSize: 20*scr.u; color: "#c9ad78" }
             }

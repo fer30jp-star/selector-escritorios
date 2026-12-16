@@ -65,6 +65,8 @@ __pycache__/
 /plasmoides/p5.sonido/
 /plasmoides/nar.sonido/
 /plasmoides/*/contents/ui/Espectro.qml
+/plasmoides/*/contents/ui/Activas.qml
+/plasmoides/*/contents/ui/Pestana.qml
 /plasmoides/*/contents/ui/Clima.qml
 /plasmoides/*/contents/ui/ProveedorClima.qml
 /plasmoides/p5.tiempo/

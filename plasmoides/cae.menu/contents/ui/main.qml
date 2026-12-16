@@ -82,6 +82,22 @@ PlasmoidItem {
                 NumberAnimation { id: intro; target: scr; property: "slide"; from: 1; to: 0; duration: 340; easing.type: Easing.OutCubic }
                 MouseArea { anchors.fill: parent; onClicked: win.close() }
                 Rectangle { anchors.fill: parent; color: Pal.velo; opacity: (1-scr.slide)*0.6 }
+                // aplicaciones en marcha: ir a ellas o silenciarlas
+                Item {
+                    x: parent.width/2+(460+24)*scr.u
+                    anchors.bottom: parent.bottom; anchors.bottomMargin: 40-scr.slide*760*scr.u
+                    width: 360*scr.u; height: 720*scr.u
+                    MouseArea { anchors.fill: parent }
+                    Rectangle { anchors.fill: parent; radius: 34*scr.u; color: Pal.fondo; opacity: 0.68 }
+                    Vidrio { anchors.fill: parent; radius: 34*scr.u; color: "transparent" }
+                    Activas {
+                        anchors { fill: parent; margins: 22*scr.u }
+                        u: scr.u; activo: win.visible; radio: 20
+                        titulo: "En marcha"; letra: Pal.letra
+                        fondo: Pal.tarjeta2; texto: Pal.texto; acento: Pal.primario; suave: Pal.suave; resalte: Pal.cont
+                        onElegida: win.close()
+                    }
+                }
                 Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom; anchors.bottomMargin: 40-scr.slide*760*scr.u

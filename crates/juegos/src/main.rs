@@ -1,4 +1,5 @@
 //! `juegos lista` imprime en JSON los juegos instalados y sus tiendas; `juegos lanzar <id>` abre uno.
+//! `juegos protondb <id>…` dice qué tal van en Linux según ProtonDB (y si Steam los tiene nativos).
 
 use std::collections::{BTreeMap, HashSet};
 use std::fs;
@@ -435,6 +436,129 @@ fn all(es: &[Entry]) -> Vec<Game> {
     g
 }
 
+// ---------------------------------------------------------------- ProtonDB
+
+/// Tiendas cuyos juegos suelen ser de Windows: las demás (Minecraft, Roblox, emuladores…) no se consultan.
+const CON_PROTON: &[&str] = &["steam", "heroic", "epic", "lutris"];
+const HORA: u64 = 3600;
+
+fn protondb_file() -> PathBuf {
+    home().join(".cache/escritorios/protondb.json")
+}
+fn ahora() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
+/// Descarga un JSON con curl. `Err` si no hay red; `Ok(None)` si la página no existe (404 y compañía).
+fn bajar(url: &str) -> Result<Option<Value>> {
+    let o = Command::new("curl")
+        .args(["-sSL", "--max-time", "8", "-A", "selector-escritorios", "-w", "\n%{http_code}", url])
+        .output()
+        .context("no pude ejecutar curl")?;
+    let s = String::from_utf8_lossy(&o.stdout);
+    let (cuerpo, codigo) = s.trim_end().rsplit_once('\n').unwrap_or(("", s.trim()));
+    match codigo.parse::<u16>().unwrap_or(0) {
+        0 => bail!("sin conexión"),
+        200 => Ok(serde_json::from_str(cuerpo).ok()),
+        c if c >= 500 || c == 429 => bail!("el servidor respondió {c}"),
+        _ => Ok(None),
+    }
+}
+
+fn por_ciento(s: &str) -> String {
+    s.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect()
+}
+/// Nombre reducido a letras y números, para comparar «DOOM Eternal™» con «Doom Eternal».
+fn simple(s: &str) -> String {
+    s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect()
+}
+
+/// Busca en la tienda de Steam el juego con ese nombre; solo vale si el nombre coincide.
+fn appid_por_nombre(nombre: &str) -> Result<Option<String>> {
+    let url = format!("https://store.steampowered.com/api/storesearch/?term={}&l=english&cc=US", por_ciento(nombre));
+    let Some(v) = bajar(&url)? else { return Ok(None) };
+    let buscado = simple(nombre);
+    Ok(v["items"].as_array().into_iter().flatten().find(|i| simple(i["name"].as_str().unwrap_or("")) == buscado).map(|i| valor(&i["id"])))
+}
+fn valor(v: &Value) -> String {
+    v.as_str().map(String::from).unwrap_or_else(|| v.to_string())
+}
+
+/// Nota de ProtonDB y si Steam lo publica para Linux.
+fn consultar(appid: &str) -> Result<Value> {
+    let s = bajar(&format!("https://www.protondb.com/api/v1/reports/summaries/{appid}.json"))?.unwrap_or(Value::Null);
+    let nativo = bajar(&format!("https://store.steampowered.com/api/appdetails?appids={appid}&filters=platforms"))
+        .ok()
+        .flatten()
+        .and_then(|v| v[appid]["data"]["platforms"]["linux"].as_bool())
+        .unwrap_or(false);
+    Ok(serde_json::json!({
+        "appid": appid,
+        "tier": s["tier"].as_str().unwrap_or(""),
+        "trending": s["trendingTier"].as_str().unwrap_or(""),
+        "score": s["score"].as_f64().unwrap_or(0.0),
+        "total": s["total"].as_u64().unwrap_or(0),
+        "confianza": s["confidence"].as_str().unwrap_or(""),
+        "nativo": nativo,
+        "t": ahora(),
+    }))
+}
+
+/// Lo guardado sirve 3 días; si ni siquiera se encontró el juego en Steam, una semana.
+fn vigente(c: &Value) -> bool {
+    let vida = if c["appid"].as_str().unwrap_or("").is_empty() { 7 * 24 * HORA } else { 3 * 24 * HORA };
+    ahora().saturating_sub(c["t"].as_u64().unwrap_or(0)) < vida
+}
+
+fn protondb(ids: &[String]) -> Result<()> {
+    let games = all(&desktop_entries());
+    let mut cache = json(&protondb_file());
+    if !cache.is_object() {
+        cache = Value::Object(Default::default());
+    }
+    let mut out = serde_json::Map::new();
+    let mut cambios = false;
+    for id in ids {
+        if cache.get(id).is_some_and(vigente) {
+            out.insert(id.clone(), cache[id].clone());
+            continue;
+        }
+        let Some(g) = games.iter().find(|g| &g.id == id) else { continue };
+        if !CON_PROTON.contains(&g.source) {
+            continue;
+        }
+        let appid = match id.strip_prefix("steam:") {
+            Some(a) => Some(a.to_string()),
+            None => match appid_por_nombre(&g.name) {
+                Ok(a) => a,
+                Err(e) => {
+                    eprintln!("{id}: {e:#}");
+                    continue;
+                }
+            },
+        };
+        let r = match appid {
+            Some(a) => match consultar(&a) {
+                Ok(r) => r,
+                Err(e) => {
+                    eprintln!("{id}: {e:#}");
+                    continue;
+                }
+            },
+            None => serde_json::json!({ "appid": "", "tier": "", "t": ahora() }),
+        };
+        cache[id] = r.clone();
+        out.insert(id.clone(), r);
+        cambios = true;
+    }
+    if cambios {
+        fs::create_dir_all(protondb_file().parent().unwrap())?;
+        fs::write(protondb_file(), serde_json::to_string(&cache)?)?;
+    }
+    println!("{}", Value::Object(out));
+    Ok(())
+}
+
 fn launch(id: &str) -> Result<()> {
     let es = desktop_entries();
     let cmd = if id.starts_with("launcher:") {
@@ -472,12 +596,21 @@ fn main() -> Result<()> {
                 // Epic se muestra aunque no liste juegos: sirve para abrir su launcher.
                 .filter(|s| s.count > 0 || (s.id == "epic" && es.iter().any(|e| e.id == "epic-games-launcher")))
                 .collect();
+            // lo que ya se sabe de ProtonDB viaja con la lista (sin tocar la red)
+            let cache = json(&protondb_file());
+            let mut games = serde_json::to_value(&games)?;
+            for g in games.as_array_mut().into_iter().flatten() {
+                if let Some(c) = g["id"].as_str().and_then(|id| cache.get(id)).filter(|c| !c["appid"].as_str().unwrap_or("").is_empty()) {
+                    g["proton"] = c.clone();
+                }
+            }
             println!("{}", serde_json::json!({ "games": games, "sources": sources, "launchers": launchers(&es) }));
             Ok(())
         }
         Some("lanzar") => launch(a.get(1).context("falta el id")?),
+        Some("protondb") if a.len() > 1 => protondb(&a[1..]),
         _ => {
-            println!("Uso: juegos lista | juegos lanzar <id>");
+            println!("Uso: juegos lista | juegos lanzar <id> | juegos protondb <id>…");
             Ok(())
         }
     }
@@ -491,6 +624,20 @@ mod tests {
     fn vdf() {
         let t = "\"AppState\"\n{\n\t\"appid\"\t\t\"42\"\n\t\"name\"\t\t\"Di \\\"hola\\\"\"\n}";
         assert_eq!(vdf_pairs(t), [("appid".into(), "42".into()), ("name".into(), "Di \"hola\"".into())]);
+    }
+
+    #[test]
+    fn nombres_y_urls() {
+        assert_eq!(simple("DOOM Eternal™"), "doometernal");
+        assert_eq!(simple("Hollow Knight: Silksong"), simple("Hollow Knight Silksong"));
+        assert_eq!(por_ciento("Half-Life 2: Ep"), "Half-Life%202%3A%20Ep");
+    }
+
+    #[test]
+    fn caducidad() {
+        assert!(vigente(&serde_json::json!({ "appid": "1", "t": ahora() - 3600 })));
+        assert!(!vigente(&serde_json::json!({ "appid": "1", "t": ahora() - 4 * 86400 })));
+        assert!(vigente(&serde_json::json!({ "appid": "", "t": ahora() - 4 * 86400 })));
     }
 
     #[test]

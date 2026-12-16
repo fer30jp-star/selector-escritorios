@@ -8,5 +8,7 @@
     <entry name="acento" type="String"><default></default></entry>
     <entry name="marco" type="Bool"><default>true</default></entry>
     <entry name="opacidad" type="Int"><default>100</default></entry>
+    <entry name="pestana" type="Bool"><default>true</default></entry>
+    <entry name="escala" type="Int"><default>100</default></entry>
   </group>
 </kcfg>

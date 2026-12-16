@@ -1,4 +1,4 @@
-    Datos { id: dat; intervalo: cfg.intervalo }
+    Datos { id: dat; intervalo: root.despierto ? cfg.intervalo : Math.max(cfg.intervalo, 5000) }
     readonly property real carga: dat.de(cfg.metrica)
     toolTipMainText: cfg.metrica.toUpperCase() + " " + Math.round(carga) + " %"
     fullRepresentation: Lienzo {

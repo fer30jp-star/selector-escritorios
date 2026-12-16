@@ -151,6 +151,19 @@ PlasmoidItem {
                     }
                 }
 
+                // aplicaciones en marcha: ir a ellas o silenciarlas
+                Activas {
+                    x: parent.width*0.665 + (win.listing ? parent.width*0.5 : 0)
+                    y: parent.height*0.1; width: parent.width*0.3; height: parent.height*0.76
+                    opacity: 1-scr.slide
+                    u: scr.u; activo: win.visible
+                    titulo: "EN MARCHA"; letra: "Bebas Neue"
+                    fondo: "#0b0b0b"; texto: "#f6f4ef"; acento: "#e60012"; suave: "#9a9590"
+                    onElegida: win.close()
+                    Behavior on x { NumberAnimation { duration: 190; easing.type: Easing.OutCubic } }
+                    MouseArea { anchors.fill: parent; z: -1 }
+                }
+
                 // lista de aplicaciones
                 Item {
                     id: pane

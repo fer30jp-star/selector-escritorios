@@ -1,4 +1,4 @@
-    Datos { id: dat; intervalo: cfg.intervalo }
+    Datos { id: dat; intervalo: root.despierto ? cfg.intervalo : Math.max(cfg.intervalo, 5000) }
     property var hist: []
     Timer { interval: Math.max(500, cfg.intervalo); running: true; repeat: true; onTriggered: root.hist = root.hist.concat([[dat.cpu, dat.gpu]]).slice(-60) }
     fullRepresentation: Lienzo {

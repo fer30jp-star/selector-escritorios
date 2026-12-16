@@ -1,4 +1,4 @@
-    Espectro { id: es; activo: cfg.estilo !== "volumen" }
+    Espectro { id: es; activo: cfg.estilo !== "volumen" && root.despierto }
     readonly property string estilo: cfg.estilo === "auto" ? (enBarra && tm.sonido === "circulo" ? "barras" : tm.sonido) : cfg.estilo
     readonly property var salida: PV.PreferredDevice.sink
     readonly property real volumen: salida ? salida.volume/65536 : 0

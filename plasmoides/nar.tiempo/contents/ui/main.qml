@@ -14,6 +14,12 @@ PlasmoidItem {
     Tema { id: tm }
     readonly property color acento: cfg.acento || tm.acento
     Shell { id: sh }
+    // En el escritorio, pestaña pequeña que despliega el widget al pasar el ratón (ajuste «pestana»)
+    readonly property bool pestana: !enBarra && cfg.pestana
+    readonly property bool despierto: !pestana || (!!fullRepresentationItem && !!fullRepresentationItem.abierta)
+    fullRepresentation: pestana ? pestanaC : completo
+    Component { id: pestanaC; Pestana { titulo: tm.txt.clima; resumen: root.resumen; icono: Plasmoid.icon; acento: root.acento; contenido: root.completo; escala: cfg.escala/100; teclado: false } }
+    readonly property string resumen: d ? d.temp + "°" : ""
     Clima { id: cl; latitud: cfg.latitud; longitud: cfg.longitud; unidad: cfg.unidad }
     readonly property var d: cl.datos
     // los días van en mayúsculas si el tema escribe así sus títulos
@@ -44,7 +50,7 @@ PlasmoidItem {
                     T { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.max + "°"; font.family: tm.fuente2; font.pixelSize: 15*tm.k } } } }
     } }
     compactRepresentation: banda
-    fullRepresentation: Item {
+    property Component completo: Item {
         id: rep
         Layout.preferredWidth: 360; Layout.preferredHeight: 250
         readonly property bool apaisado: width > 2.4*height

@@ -1,4 +1,4 @@
-    Datos { id: dat; intervalo: cfg.intervalo }
+    Datos { id: dat; intervalo: root.despierto ? cfg.intervalo : Math.max(cfg.intervalo, 5000) }
     readonly property var vals: [dat.cpu, dat.gpu, dat.ram, dat.vram, Math.min(100, dat.temp)]
     fullRepresentation: Lienzo {
         w: 340; h: 360

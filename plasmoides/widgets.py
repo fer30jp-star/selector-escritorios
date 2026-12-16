@@ -23,6 +23,23 @@ W={ # id: nombre, descripción, icono, categoría, ajustes
  'notas':('Notas','Un cuaderno a mano en el escritorio','knotes','Utilities',{'letra':I(20,'Tamaño de letra',10,48),**MARCO,'texto':('Oculto','','')}),
 }
 MENU={k:B(True,'Mostrar '+n) for k,n in (('juegos','Juegos'),('internet','Internet'),('archivos','Archivos'),('comandos','la página de comandos'),('fondos','Fondos'),('ajustes','Ajustes'))}|{k:B(True,'Comando: '+n) for k,n in AC if k in 'bloquear captura silencio noche ventanas terminal monitor personalizar'.split()}
+PEST={ # id: título, dato que se ve con la pestaña dormida
+ 'corredor':('cfg.metrica.toUpperCase()','Math.round(carga) + "%"'),
+ 'sistema':('tm.txt.sistema','"CPU " + Math.round(dat.cpu) + "% · GPU " + Math.round(dat.gpu) + "%"'),
+ 'radar':('tm.txt.radar','"CPU " + Math.round(dat.cpu) + "% · RAM " + Math.round(dat.ram) + "%"'),
+ 'hud':('tm.txt.hud','"CPU " + Math.round(dat.cpu) + "% · GPU " + Math.round(dat.gpu) + "%"'),
+ 'musica':('tm.txt.musica','j && j.track ? (suena ? "" : "❚❚ ") + j.track : ""'),
+ 'temporizador':('descanso ? tm.txt.descanso : tm.txt.tiempo','corre || resta !== total ? Math.floor(resta/60) + ":" + String(resta%60).padStart(2, "0") : ""'),
+ 'plazo':('tm.txt.plazo','dias >= 0 ? dias + (dias === 1 ? " día" : " días") : ""'),
+ 'misiones':('tm.txt.misiones','lista.length ? String(lista.length) : ""'),
+ 'acciones':('tm.txt.acciones','""'),
+ 'sonido':('tm.txt.sonido','mudo ? "Silenciado" : Math.round(volumen*100) + "%"'),
+ 'recientes':('tm.txt.recientes','g ? g.name : ""'),
+ 'tiempo':('tm.txt.clima','d ? d.temp + "°" : ""'),
+ 'notas':('tm.txt.notas','(cfg.texto || "").split("\\n")[0]'),
+}
+TECLADO=('notas','misiones')
+PESTANA={'pestana':B(True,'En el escritorio: pestaña que se despliega al pasar el ratón'),'escala':I(100,'Tamaño al desplegarse (%)',50,250)}
 TEMAS={'p5':'Persona 5','p3':'Persona 3','nar':'Naruto','esc':'Sobrio','cae':'Caelestia','mar':'Marvel'}
 CAB='''import QtQuick
 import QtQuick.Layouts
@@ -41,6 +58,12 @@ PlasmoidItem {
     Tema { id: tm }
     readonly property color acento: cfg.acento || tm.acento
     Shell { id: sh }
+    // En el escritorio, pestaña pequeña que despliega el widget al pasar el ratón (ajuste «pestana»)
+    readonly property bool pestana: !enBarra && cfg.pestana
+    readonly property bool despierto: !pestana || (!!fullRepresentationItem && !!fullRepresentationItem.abierta)
+    fullRepresentation: pestana ? pestanaC : completo
+    Component { id: pestanaC; Pestana { titulo: %s; resumen: root.resumen; icono: Plasmoid.icon; acento: root.acento; contenido: root.completo; escala: cfg.escala/100; teclado: %s } }
+    readonly property string resumen: %s
 '''
 def wr(p,t): os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'w').write(t)
 def ajustes(d,cfg):
@@ -65,9 +88,11 @@ for p,tn in TEMAS.items():
     for w,(n,desc,ic,cat,cfg) in W.items():
         if p=='nar' and w=='misiones': continue  # Naruto tiene la suya, en pergamino
         d=f'{p}.{w}/contents/'; q='fullRepresentation' if w in ('corredor','sonido') else 'enBarra ? compactRepresentation : fullRepresentation'
-        cab=CAB%q
+        ti,re_=PEST[w]; cab=CAB%(q,ti,'true' if w in TECLADO else 'false',re_)
         if w=='sonido': cab=cab.replace('\n\nPlasmoidItem','\nimport org.kde.plasma.private.volume as PV\n\nPlasmoidItem')
         if w!='musica': cab=cab.replace('import org.kde.plasma.private.mpris as Mpris\n','')
-        wr(d+'ui/main.qml',cab+open(f'base/{w}.qml').read()+'}\n')
-        ajustes(d,cfg)
+        b=open(f'base/{w}.qml').read()
+        b,veces=re.subn(r'^    fullRepresentation:','    property Component completo:',b,flags=re.M); assert veces==1,w
+        wr(d+'ui/main.qml',cab+b+'}\n')
+        ajustes(d,{**cfg,**PESTANA})
         wr(f'{p}.{w}/metadata.json',json.dumps({"KPackageStructure":"Plasma/Applet","KPlugin":{"Id":f"{p}.{w}","Name":f"{n} ({tn})","Description":desc,"Icon":ic,"Category":cat,"Version":"1.0","License":"GPL-3.0","Authors":[{"Name":"Selector de escritorios"}]},"X-Plasma-API-Minimum-Version":"6.0"},ensure_ascii=False))

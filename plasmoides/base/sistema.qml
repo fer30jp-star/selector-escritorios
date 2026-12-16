@@ -1,4 +1,4 @@
-    Datos { id: dat; intervalo: cfg.intervalo }
+    Datos { id: dat; intervalo: root.despierto ? cfg.intervalo : Math.max(cfg.intervalo, 5000) }
     readonly property var filas: [[tm.barras[0], dat.cpu, tm.cpu, dat.temp, cfg.verCpu], [tm.barras[1], dat.gpu, tm.gpu, dat.tempGpu, cfg.verGpu], [tm.barras[2], dat.ram, tm.ram, 0, cfg.verRam], [tm.barras[3], dat.vram, tm.vram, 0, cfg.verVram]].filter(x => x[4])
     fullRepresentation: Lienzo {
         w: 400; h: 66+root.filas.length*48+(cfg.verRed ? 34 : 0)
