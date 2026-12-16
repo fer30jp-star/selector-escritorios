@@ -632,6 +632,11 @@ impl eframe::App for App {
 }
 
 fn main() -> eframe::Result {
+    // `escritorio grafica cpu`: dibujar sin la gráfica (OpenGL por software, con CPU y RAM)
+    let home = std::env::var("HOME").unwrap_or_default();
+    if std::fs::read_to_string(format!("{home}/.local/share/escritorios/grafica")).is_ok_and(|m| m.trim() == "cpu") {
+        std::env::set_var("LIBGL_ALWAYS_SOFTWARE", "1");
+    }
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_app_id("selector-escritorios")

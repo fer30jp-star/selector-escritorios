@@ -9,6 +9,17 @@ Escritorios completos e intercambiables: paneles, widgets, tema, cursor, ventana
 - **Compartir / Importar**: un archivo `.escritorio` sin datos personales (ni notas, ni accesos, ni clima, ni rutas).
 - Clic derecho en un widget → Configurar: colores, marco, opacidad y demás. «Mover y redimensionar» los recoloca.
 
+## Barra lateral, pestañas y modo de dibujo
+- **Widgets del escritorio**: son pestañas pequeñas que se despliegan al pasar el ratón (clic: fijar). En sus ajustes,
+  «pestaña» lo apaga y «tamaño al desplegarse» los agranda.
+- **Barra lateral**: micrófono (silenciar de un clic), música (Spotify primero, o cualquier reproductor), historial del
+  portapapeles y, abajo, sus ajustes: a qué lado va y qué widgets lleva dentro. También con
+  `escritorio lateral izquierda|derecha|quitar` y `escritorio lateral poner|sacar <widget>`.
+- **Menú (Meta)**: abajo, la barra «En marcha» con las apps abiertas; el altavoz las silencia y la rueda cambia su volumen.
+- **Dibujo**: `escritorio grafica cpu` hace que Plasma (y el selector) dibujen sin la gráfica, solo con CPU y RAM;
+  `escritorio grafica gpu` lo devuelve. Se aplica al reiniciar Plasma.
+- **Juegos**: cada juego enseña su nota de ProtonDB (`juegos protondb <id>`).
+
 ## Marvel: elige tu héroe
 El escritorio «marvel» toma los colores, el emblema y el fondo de uno de sus 100 héroes. Se elige en el widget «Héroe»
 (en la barra o en el escritorio) o con `temas heroe <id>`; `temas heroe azar` pone uno cualquiera. El cambio es inmediato.

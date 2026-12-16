@@ -84,3 +84,5 @@ dist/
 /plasmoides/mar.heroe/contents/ui/*.qml
 !/plasmoides/mar.heroe/contents/ui/main.qml
 /plasmoides/mar.heroe/contents/ui/qmldir
+/plasmoides/p5.lateral/
+/plasmoides/nar.lateral/

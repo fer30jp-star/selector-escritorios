@@ -7,6 +7,7 @@
 
 mod compartir;
 mod ini;
+mod lateral;
 mod piezas;
 mod vista;
 
@@ -571,7 +572,10 @@ Uso: escritorio <orden>
   importar <archivo>    añade un escritorio compartido
   vista <perfil> [archivo.png]    regenera su vista previa, o la guarda en ese archivo
   lista [--json]        perfiles disponibles
-  actual                perfil activo";
+  actual                perfil activo
+  lateral [estado | izquierda | derecha | quitar | poner <widget> | sacar <widget>]
+                        barra lateral: crearla a un lado, quitarla, o pasar widgets entre ella y el escritorio
+  grafica [gpu | cpu]   Plasma dibuja con la gráfica o solo con CPU y RAM (al reiniciar Plasma)";
 
 fn main() -> Result<()> {
     let a: Vec<String> = std::env::args().skip(1).collect();
@@ -628,6 +632,8 @@ fn main() -> Result<()> {
             println!("{n}");
             Ok(())
         }),
+        Some("lateral") => lateral::lateral(&a[1..]),
+        Some("grafica") => lateral::grafica(arg),
         Some("vista") => preview(arg.unwrap_or(&current()), a.get(2).map(Path::new)),
         Some(vista::DENTRO) => vista::dentro(arg.context("falta la captura")?, a.get(2).context("falta el registro")?),
         Some("lista") if arg == Some("--json") => {

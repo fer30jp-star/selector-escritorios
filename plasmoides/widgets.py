@@ -9,7 +9,7 @@ RITMO={'intervalo':I(1500,'Actualizar cada (ms)',500,10000)}
 AC=re.findall(r'\["(\w+)", "([^"]+)"',open('comun/Acciones.qml').read())
 W={ # id: nombre, descripción, icono, categoría, ajustes
  'corredor':('Mascota del CPU','Corre más rápido cuanto más trabaja tu equipo','cpu','System Information',{'personaje':C('auto','Personaje',('auto','El del tema'),('gato','Gato'),('ladron','Ladrón fantasma'),('ninja','Ninja'),('sapo','Sapo'),('robot','Robot')),'metrica':C('cpu','Reacciona a',('cpu','Procesador'),('gpu','Gráfica'),('ram','Memoria'),('vram','Memoria de vídeo')),'numero':B(True,'Mostrar el porcentaje'),'duerme':I(3,'Se duerme por debajo de (%)',0,50),'acento':COLOR,**RITMO}),
- 'sistema':('Estado del equipo','Barras de CPU, GPU, memoria, temperatura y red','utilities-system-monitor','System Information',{'verCpu':B(True,'Procesador'),'verGpu':B(True,'Gráfica'),'verRam':B(True,'Memoria'),'verVram':B(True,'Memoria de vídeo'),'verTemp':B(True,'Temperaturas'),'verRed':B(True,'Red'),**MARCO,**RITMO}),
+ 'sistema':('Estado del equipo','Barras de CPU, GPU, memoria, temperatura y red','utilities-system-monitor','System Information',{'mascotas':B(True,'Mascotas que corren con la CPU y la gráfica'),'mascotaCpu':C('auto','Mascota de la CPU',('auto','El del tema'),('gato','Gato (Morgana)'),('ladron','Ladrón fantasma'),('ninja','Ninja'),('sapo','Sapo'),('robot','Robot')),'mascotaGpu':C('auto','Mascota de la gráfica',('auto','El del tema'),('gato','Gato (Morgana)'),('ladron','Ladrón fantasma'),('ninja','Ninja'),('sapo','Sapo'),('robot','Robot')),'verCpu':B(True,'Procesador'),'verGpu':B(True,'Gráfica'),'verRam':B(True,'Memoria'),'verVram':B(True,'Memoria de vídeo'),'verTemp':B(True,'Temperaturas'),'verRed':B(True,'Red'),**MARCO,**RITMO}),
  'radar':('Radar de rendimiento','Pentágono de atributos de tu equipo','office-chart-polar','System Information',{**MARCO,**RITMO}),
  'hud':('Panel tecnológico','Anillos y gráfica en vivo de CPU, GPU y memoria','speedometer','System Information',{'grafica':B(True,'Gráfica del último minuto'),**MARCO,**RITMO}),
  'musica':('Música','Carátula y controles de lo que suena','media-playback-start','Multimedia',{'vinilo':B(True,'Disco que gira'),**MARCO}),
@@ -21,6 +21,7 @@ W={ # id: nombre, descripción, icono, categoría, ajustes
  'recientes':('Jugados recientemente','Tus últimos juegos, con pestañas para cambiar y jugar de un clic','applications-games','Fun and Games',{'cuantos':I(6,'Juegos en las pestañas',2,10),**MARCO}),
  'tiempo':('Tiempo','Temperatura, estado del cielo y los próximos 4 días (Open-Meteo)','weather-few-clouds','Environment and Weather',{'latitud':X('','Latitud (vacía: la de tu zona horaria)'),'longitud':X('','Longitud (vacía: la de tu zona horaria)'),'unidad':C('celsius','Unidad',('celsius','Grados Celsius'),('fahrenheit','Grados Fahrenheit')),**MARCO}),
  'notas':('Notas','Un cuaderno a mano en el escritorio','knotes','Utilities',{'letra':I(20,'Tamaño de letra',10,48),**MARCO,'texto':('Oculto','','')}),
+ 'lateral':('Barra lateral','Micrófono, música (Spotify primero), historial del portapapeles y los ajustes de la barra lateral','view-split-left-right','Utilities',{'verMicro':B(True,'Micrófono'),'verMusica':B(True,'Música'),'spotify':B(True,'Si Spotify está abierto, mostrar ese'),'verPortapapeles':B(True,'Historial del portapapeles'),'cuantosClip':I(8,'Entradas del portapapeles',3,30),'verAjustes':B(True,'Ajustes de la barra y del dibujo'),**MARCO}),
 }
 MENU={k:B(True,'Mostrar '+n) for k,n in (('juegos','Juegos'),('internet','Internet'),('archivos','Archivos'),('comandos','la página de comandos'),('fondos','Fondos'),('ajustes','Ajustes'))}|{k:B(True,'Comando: '+n) for k,n in AC if k in 'bloquear captura silencio noche ventanas terminal monitor personalizar'.split()}
 PEST={ # id: título, dato que se ve con la pestaña dormida
@@ -37,7 +38,9 @@ PEST={ # id: título, dato que se ve con la pestaña dormida
  'recientes':('tm.txt.recientes','g ? g.name : ""'),
  'tiempo':('tm.txt.clima','d ? d.temp + "°" : ""'),
  'notas':('tm.txt.notas','(cfg.texto || "").split("\\n")[0]'),
+ 'lateral':('root.tx("Barra")','microMudo ? tx("Micro silenciado") : j && j.track ? j.track : ""'),
 }
+SIEMPRE=('corredor','sonido','lateral')   # se ven enteros también en la barra de tareas
 TECLADO=('notas','misiones')
 PESTANA={'pestana':B(True,'En el escritorio: pestaña que se despliega al pasar el ratón'),'escala':I(100,'Tamaño al desplegarse (%)',50,250)}
 TEMAS={'p5':'Persona 5','p3':'Persona 3','nar':'Naruto','esc':'Sobrio','cae':'Caelestia','mar':'Marvel'}
@@ -53,15 +56,24 @@ PlasmoidItem {
     id: root
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     readonly property bool enBarra: Plasmoid.formFactor === PlasmaCore.Types.Horizontal || Plasmoid.formFactor === PlasmaCore.Types.Vertical
-    preferredRepresentation: %s
+    preferredRepresentation: Plasmoid.formFactor === PlasmaCore.Types.Vertical && width >= 150 ? fullRepresentation : %s
     readonly property var cfg: Plasmoid.configuration
     Tema { id: tm }
     readonly property color acento: cfg.acento || tm.acento
     Shell { id: sh }
     // En el escritorio, pestaña pequeña que despliega el widget al pasar el ratón (ajuste «pestana»)
     readonly property bool pestana: !enBarra && cfg.pestana
+    // en una barra vertical ancha (la barra lateral), el widget entero, a lo ancho
+    readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
+    readonly property bool anchoLateral: vertical && width >= 150
     readonly property bool despierto: !pestana || (!!fullRepresentationItem && !!fullRepresentationItem.abierta)
-    fullRepresentation: pestana ? pestanaC : completo
+    fullRepresentation: pestana ? pestanaC : anchoLateral && %s ? lateralC : completo
+    Component { id: lateralC; Item {
+        readonly property var it: cl.item
+        readonly property real aw: it && it.Layout.preferredWidth > 0 ? it.Layout.preferredWidth : 300
+        readonly property real ah: it && it.Layout.preferredHeight > 0 ? it.Layout.preferredHeight : 200
+        Layout.fillWidth: true; Layout.minimumHeight: Math.round(width*ah/aw); Layout.preferredHeight: Layout.minimumHeight; Layout.maximumHeight: Layout.minimumHeight
+        Loader { id: cl; anchors.fill: parent; sourceComponent: root.completo } } }
     Component { id: pestanaC; Pestana { titulo: %s; resumen: root.resumen; icono: Plasmoid.icon; acento: root.acento; contenido: root.completo; escala: cfg.escala/100; teclado: %s } }
     readonly property string resumen: %s
 '''
@@ -87,10 +99,11 @@ for p,tn in TEMAS.items():
     if p!='esc': ajustes(f'{p}.menu/contents/',MENU)
     for w,(n,desc,ic,cat,cfg) in W.items():
         if p=='nar' and w=='misiones': continue  # Naruto tiene la suya, en pergamino
-        d=f'{p}.{w}/contents/'; q='fullRepresentation' if w in ('corredor','sonido') else 'enBarra ? compactRepresentation : fullRepresentation'
-        ti,re_=PEST[w]; cab=CAB%(q,ti,'true' if w in TECLADO else 'false',re_)
-        if w=='sonido': cab=cab.replace('\n\nPlasmoidItem','\nimport org.kde.plasma.private.volume as PV\n\nPlasmoidItem')
-        if w!='musica': cab=cab.replace('import org.kde.plasma.private.mpris as Mpris\n','')
+        d=f'{p}.{w}/contents/'; q='fullRepresentation' if w in SIEMPRE else 'enBarra ? compactRepresentation : fullRepresentation'
+        ti,re_=PEST[w]; cab=CAB%(q,'false' if w in SIEMPRE else 'true',ti,'true' if w in TECLADO else 'false',re_)
+        if w in ('sonido','lateral'): cab=cab.replace('\n\nPlasmoidItem','\nimport org.kde.plasma.private.volume as PV\n\nPlasmoidItem')
+        if w=='lateral': cab=cab.replace('\n\nPlasmoidItem','\nimport org.kde.plasma.private.clipboard as Clip\n\nPlasmoidItem')
+        if w not in ('musica','lateral'): cab=cab.replace('import org.kde.plasma.private.mpris as Mpris\n','')
         b=open(f'base/{w}.qml').read()
         b,veces=re.subn(r'^    fullRepresentation:','    property Component completo:',b,flags=re.M); assert veces==1,w
         wr(d+'ui/main.qml',cab+b+'}\n')

@@ -9,15 +9,24 @@ PlasmoidItem {
     id: root
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     readonly property bool enBarra: Plasmoid.formFactor === PlasmaCore.Types.Horizontal || Plasmoid.formFactor === PlasmaCore.Types.Vertical
-    preferredRepresentation: enBarra ? compactRepresentation : fullRepresentation
+    preferredRepresentation: Plasmoid.formFactor === PlasmaCore.Types.Vertical && width >= 150 ? fullRepresentation : enBarra ? compactRepresentation : fullRepresentation
     readonly property var cfg: Plasmoid.configuration
     Tema { id: tm }
     readonly property color acento: cfg.acento || tm.acento
     Shell { id: sh }
     // En el escritorio, pestaña pequeña que despliega el widget al pasar el ratón (ajuste «pestana»)
     readonly property bool pestana: !enBarra && cfg.pestana
+    // en una barra vertical ancha (la barra lateral), el widget entero, a lo ancho
+    readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
+    readonly property bool anchoLateral: vertical && width >= 150
     readonly property bool despierto: !pestana || (!!fullRepresentationItem && !!fullRepresentationItem.abierta)
-    fullRepresentation: pestana ? pestanaC : completo
+    fullRepresentation: pestana ? pestanaC : anchoLateral && true ? lateralC : completo
+    Component { id: lateralC; Item {
+        readonly property var it: cl.item
+        readonly property real aw: it && it.Layout.preferredWidth > 0 ? it.Layout.preferredWidth : 300
+        readonly property real ah: it && it.Layout.preferredHeight > 0 ? it.Layout.preferredHeight : 200
+        Layout.fillWidth: true; Layout.minimumHeight: Math.round(width*ah/aw); Layout.preferredHeight: Layout.minimumHeight; Layout.maximumHeight: Layout.minimumHeight
+        Loader { id: cl; anchors.fill: parent; sourceComponent: root.completo } } }
     Component { id: pestanaC; Pestana { titulo: tm.txt.clima; resumen: root.resumen; icono: Plasmoid.icon; acento: root.acento; contenido: root.completo; escala: cfg.escala/100; teclado: false } }
     readonly property string resumen: d ? d.temp + "°" : ""
     Clima { id: cl; latitud: cfg.latitud; longitud: cfg.longitud; unidad: cfg.unidad }
