@@ -35,12 +35,13 @@
 
     // ---- barra lateral y modo de dibujo (órdenes de `escritorio`)
     property string lado: ""
+    property string ocultar: ""
     property var dentro: []
     property string grafica: ""
     property bool pendiente: false
     property bool verAjustesBarra: false
     function leer() {
-        sh.run(esc + "lateral estado", (o, c) => { if (c === 0) try { const d = JSON.parse(o); lado = d.lado || ""; dentro = d.widgets || [] } catch (e) {} })
+        sh.run(esc + "lateral estado", (o, c) => { if (c === 0) try { const d = JSON.parse(o); lado = d.lado || ""; ocultar = d.ocultar || ""; dentro = d.widgets || [] } catch (e) {} })
         sh.run(esc + "grafica", (o, c) => { if (c === 0) grafica = o.trim() })
     }
     function lateral(a) { sh.run(esc + "lateral " + a, () => leer()) }
@@ -178,6 +179,24 @@
                                 Skew { anchors.fill: parent; slant: 7; color: lb.sel || lm.containsMouse ? root.acento : "#24ffffff"; border: tm.texto; borderWidth: lb.sel ? 2 : 1 }
                                 T { anchors.centerIn: parent; text: lb.modelData[0]; font.family: tm.fuente2; font.pixelSize: 15*tm.k }
                                 MouseArea { id: lm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.lateral(lb.modelData[1]) }
+                            }
+                        }
+                    }
+                    T { visible: root.verAjustesBarra && root.lado !== ""; Layout.fillWidth: true; wrapMode: Text.Wrap; text: "Ocultar la barra:"; font.family: tm.fuente2; font.pixelSize: 14*tm.k; color: tm.suave }
+                    RowLayout {
+                        visible: root.verAjustesBarra && root.lado !== ""
+                        Layout.fillWidth: true; spacing: 6
+                        Repeater {
+                            // siempre: sale al llevar el ratón al borde; ventanas: se aparta solo si una ventana la tapa
+                            model: [[root.tx("Siempre"), "siempre"], [root.tx("Si estorba"), "ventanas"], [root.tx("Nunca"), "nunca"]]
+                            Item {
+                                id: ob
+                                required property var modelData
+                                readonly property bool sel: root.ocultar === modelData[1]
+                                Layout.fillWidth: true; Layout.preferredHeight: 30
+                                Skew { anchors.fill: parent; slant: 7; color: ob.sel || om.containsMouse ? root.acento : "#24ffffff"; border: tm.texto; borderWidth: ob.sel ? 2 : 1 }
+                                T { anchors.centerIn: parent; text: ob.modelData[0]; font.family: tm.fuente2; font.pixelSize: 14*tm.k }
+                                MouseArea { id: om; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.lateral("ocultar " + ob.modelData[1]) }
                             }
                         }
                     }

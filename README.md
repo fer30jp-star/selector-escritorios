@@ -14,7 +14,7 @@ Escritorios completos e intercambiables: paneles, widgets, tema, cursor, ventana
   «pestaña» lo apaga y «tamaño al desplegarse» los agranda.
 - **Barra lateral**: micrófono (silenciar de un clic), música (Spotify primero, o cualquier reproductor), historial del
   portapapeles y, abajo, sus ajustes: a qué lado va y qué widgets lleva dentro. También con
-  `escritorio lateral izquierda|derecha|quitar` y `escritorio lateral poner|sacar <widget>`.
+  `escritorio lateral izquierda|derecha|quitar`, `escritorio lateral ocultar siempre|ventanas|nunca` y `escritorio lateral poner|sacar <widget>`.
 - **Menú (Meta)**: abajo, la barra «En marcha» con las apps abiertas; el altavoz las silencia y la rueda cambia su volumen.
 - **Dibujo**: `escritorio grafica cpu` hace que Plasma (y el selector) dibujen sin la gráfica, solo con CPU y RAM;
   `escritorio grafica gpu` lo devuelve. Se aplica al reiniciar Plasma.

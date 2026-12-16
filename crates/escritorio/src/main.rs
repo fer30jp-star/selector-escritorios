@@ -573,8 +573,8 @@ Uso: escritorio <orden>
   vista <perfil> [archivo.png]    regenera su vista previa, o la guarda en ese archivo
   lista [--json]        perfiles disponibles
   actual                perfil activo
-  lateral [estado | izquierda | derecha | quitar | poner <widget> | sacar <widget>]
-                        barra lateral: crearla a un lado, quitarla, o pasar widgets entre ella y el escritorio
+  lateral [estado | izquierda | derecha | quitar | ocultar siempre|ventanas|nunca | poner <widget> | sacar <widget>]
+                        barra lateral: crearla a un lado, quitarla, si se oculta, o pasar widgets entre ella y el escritorio
   grafica [gpu | cpu]   Plasma dibuja con la gráfica o solo con CPU y RAM (al reiniciar Plasma)";
 
 fn main() -> Result<()> {

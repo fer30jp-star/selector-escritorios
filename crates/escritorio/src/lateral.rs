@@ -58,15 +58,29 @@ pub fn lateral(a: &[String]) -> Result<()> {
     let js = match que {
         "estado" => r#"var b = barra();
 print(JSON.stringify({ estetica: pre, lado: !b ? "" : b.location === "left" ? "izquierda" : "derecha",
+    ocultar: !b ? "" : b.hiding === "autohide" ? "siempre" : b.hiding === "dodgewindows" ? "ventanas" : "nunca",
     widgets: !b ? [] : b.widgets().map(function (w) { return w.type.replace(/^[a-z0-9]+\./, "") }).filter(function (x) { return x !== "lateral" }) }))"#
             .to_string(),
         "izquierda" | "derecha" => format!(
             r#"var b = barra();
-if (!b) {{ b = new Panel; b.addWidget(pre + ".lateral") }}
-b.location = "{}"; b.height = 250; b.hiding = "none"; b.floating = true; b.lengthMode = "fit"; b.alignment = "center";
+if (!b) {{ b = new Panel; b.addWidget(pre + ".lateral"); b.hiding = "autohide" }}
+b.location = "{}"; b.height = 250; b.floating = true; b.lengthMode = "fit"; b.alignment = "center";
 print("ok")"#,
             if que == "izquierda" { "left" } else { "right" }
         ),
+        "ocultar" => {
+            let h = match a.get(1).map(String::as_str) {
+                Some("siempre") => "autohide",
+                Some("ventanas") => "dodgewindows",
+                Some("nunca") => "none",
+                _ => bail!("uso: escritorio lateral ocultar siempre|ventanas|nunca"),
+            };
+            format!(
+                r#"var b = barra();
+if (!b) print("ERROR: primero crea la barra: escritorio lateral izquierda|derecha");
+else {{ b.hiding = "{h}"; print("ok") }}"#
+            )
+        }
         "quitar" => r#"var b = barra();
 if (b) {
     var n = 0;
@@ -88,7 +102,7 @@ alEscritorio(t, 0);
 print("ok")"#,
             w()?
         ),
-        _ => bail!("uso: escritorio lateral [estado | izquierda | derecha | quitar | poner <widget> | sacar <widget>]"),
+        _ => bail!("uso: escritorio lateral [estado | izquierda | derecha | quitar | ocultar siempre|ventanas|nunca | poner <widget> | sacar <widget>]"),
     };
     let s = guion(&js)?;
     if que == "estado" {
