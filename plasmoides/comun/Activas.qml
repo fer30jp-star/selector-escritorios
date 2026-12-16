@@ -3,13 +3,13 @@ import QtQuick.Controls as QQC
 import org.kde.kirigami as Kirigami
 import org.kde.taskmanager as TaskManager
 import org.kde.plasma.private.volume as PV
-// Aplicaciones en marcha para los menús: ventanas abiertas (gestor de tareas de KDE) y lo que suena
-// (plasma-pa). Clic: ir a la ventana · altavoz: silenciar · rueda sobre el altavoz: volumen · clic central: cerrar.
+// Barra de aplicaciones en marcha, la misma abajo en todos los menús: ventanas abiertas (gestor de tareas
+// de KDE) y lo que suena (plasma-pa). Clic: ir a la ventana · altavoz: silenciar · rueda sobre el altavoz:
+// volumen · rueda en la barra: desplazarla · clic central: cerrar la ventana.
 Item {
     id: a
     property real u: 1
     property bool activo: true
-    property bool horizontal: false
     property string titulo: "EN MARCHA"
     property color fondo: "#0b0b0b"
     property color texto: "#f6f4ef"
@@ -19,6 +19,7 @@ Item {
     property real radio: 0
     property color resalte: Qt.alpha(acento, 0.85)
     signal elegida()
+    readonly property string fam: letra !== "" ? letra : Kirigami.Theme.defaultFont.family
     readonly property int cuantas: filas.length
 
     // ---------------------------------------------------------------- datos
@@ -78,23 +79,28 @@ Item {
     function volumen(e, d) { e.flujos.forEach(f => { f.volume = Math.round(Math.max(0, Math.min(1.5, f.volume/65536 + d))*65536); if (d > 0) f.muted = false }) }
 
     // ---------------------------------------------------------------- vista
-    Text { id: cab; text: a.titulo; color: a.acento; font.family: a.letra !== "" ? a.letra : Kirigami.Theme.defaultFont.family; font.pixelSize: 26*a.u; font.bold: a.letra === ""
-        renderType: Text.CurveRendering; visible: text !== "" }
-    Text { anchors { left: cab.right; leftMargin: 12*a.u; baseline: cab.baseline } text: a.cuantas || ""; color: a.suave; font.family: cab.font.family; font.pixelSize: 20*a.u; renderType: Text.CurveRendering }
-    Text { anchors.centerIn: lista; visible: a.cuantas === 0; text: "Nada en marcha"; color: a.suave; font.family: cab.font.family; font.pixelSize: 20*a.u; renderType: Text.CurveRendering }
+    Rectangle { anchors.fill: parent; radius: a.radio*a.u; color: Qt.alpha(a.fondo, 0.9); border.color: a.acento; border.width: Math.max(1, 3*a.u) }
+    MouseArea { anchors.fill: parent }   // que un clic en la barra no cierre el menú
+    Column {
+        id: cab
+        x: 20*a.u; anchors.verticalCenter: parent.verticalCenter; spacing: 0
+        Text { text: a.titulo; color: a.acento; font.family: a.fam; font.pixelSize: 26*a.u; font.bold: a.letra === ""; renderType: Text.CurveRendering }
+        Text { text: a.cuantas === 1 ? "1 app" : a.cuantas + " apps"; color: a.suave; font.family: a.fam; font.pixelSize: 17*a.u; renderType: Text.CurveRendering }
+    }
+    Text { anchors.centerIn: lista; visible: a.cuantas === 0; text: "Nada en marcha"; color: a.suave; font.family: a.fam; font.pixelSize: 20*a.u; renderType: Text.CurveRendering }
     ListView {
         id: lista
-        anchors { left: parent.left; right: parent.right; top: cab.visible ? cab.bottom : parent.top; bottom: parent.bottom; topMargin: 10*a.u }
-        orientation: a.horizontal ? ListView.Horizontal : ListView.Vertical
+        anchors { left: cab.right; right: parent.right; top: parent.top; bottom: parent.bottom; leftMargin: 20*a.u; rightMargin: 12*a.u; topMargin: 10*a.u; bottomMargin: 10*a.u }
+        orientation: ListView.Horizontal
         clip: true; spacing: 8*a.u; model: a.filas; boundsBehavior: Flickable.StopAtBounds
-        QQC.ScrollBar.vertical: QQC.ScrollBar { visible: !a.horizontal }
-        QQC.ScrollBar.horizontal: QQC.ScrollBar { visible: a.horizontal }
+        QQC.ScrollBar.horizontal: QQC.ScrollBar { policy: lista.contentWidth > lista.width ? QQC.ScrollBar.AsNeeded : QQC.ScrollBar.AlwaysOff }
+        WheelHandler { onWheel: e => { lista.contentX = Math.max(0, Math.min(lista.contentWidth-lista.width, lista.contentX-(e.angleDelta.y || e.angleDelta.x))) } }
         delegate: Item {
             id: d
             required property var modelData
             readonly property bool suena: modelData.flujos.some(f => !f.corked && !f.muted)
             readonly property bool callada: a.mudo(modelData)
-            width: a.horizontal ? 300*a.u : ListView.view.width; height: 64*a.u
+            width: 290*a.u; height: ListView.view.height
             Rectangle { anchors.fill: parent; radius: a.radio*a.u; color: hm.containsMouse ? a.resalte : Qt.alpha(a.fondo, 0.82)
                 border.color: d.modelData.activa ? a.acento : Qt.alpha(a.texto, 0.25); border.width: Math.max(1, 2*a.u) }
             MouseArea {
@@ -106,7 +112,7 @@ Item {
             Kirigami.Icon { id: ic; x: 12*a.u; anchors.verticalCenter: parent.verticalCenter; width: 40*a.u; height: width; source: d.modelData.icono || "application-x-executable" }
             Column {
                 anchors { left: ic.right; leftMargin: 12*a.u; right: alt.left; rightMargin: 8*a.u; verticalCenter: parent.verticalCenter }
-                Text { width: parent.width; elide: Text.ElideRight; text: d.modelData.nombre; color: a.texto; font.family: cab.font.family; font.pixelSize: 21*a.u; renderType: Text.CurveRendering }
+                Text { width: parent.width; elide: Text.ElideRight; text: d.modelData.nombre; color: a.texto; font.family: a.fam; font.pixelSize: 21*a.u; renderType: Text.CurveRendering }
                 Text { width: parent.width; elide: Text.ElideRight; visible: text !== "" && text !== d.modelData.nombre; text: d.modelData.ventana; color: hm.containsMouse ? a.texto : a.suave
                     font.pixelSize: 14*a.u; renderType: Text.CurveRendering }
             }

@@ -114,7 +114,7 @@ PlasmoidItem {
                 // sello de invocación
                 Item {
                     id: sello
-                    x: 110*scr.u; y: 100*scr.u; width: 880*scr.u; height: width
+                    x: 130*scr.u; y: 70*scr.u; width: 850*scr.u; height: width
                     scale: 0.6+0.4*scr.abre; opacity: scr.abre
                     readonly property real r: width/2
                     MouseArea { anchors.fill: parent }
@@ -153,14 +153,14 @@ PlasmoidItem {
                 }
                 // pergamino con las aplicaciones
                 Pergamino {
-                    x: 1060*scr.u; y: 80*scr.u; width: scr.width-x-70*scr.u; height: scr.height-300*scr.u; varilla: 38*scr.u; abierto: Math.max(0.03, scr.abre)
+                    x: 1060*scr.u; y: 80*scr.u; width: scr.width-x-70*scr.u; height: scr.height-220*scr.u; varilla: 38*scr.u; abierto: Math.max(0.03, scr.abre)
                     MouseArea { anchors.fill: parent }
                     T { id: tit; anchors { top: parent.top; topMargin: 34*scr.u; horizontalCenter: parent.horizontalCenter } text: keys.text ? keys.text.toUpperCase()+"_" : win.titulo; width: parent.width*0.9; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideLeft; font.pixelSize: 34*scr.u; color: keys.text ? "#b54f00" : "#241a12" }
                     Rectangle { anchors { top: tit.bottom; topMargin: 10*scr.u; horizontalCenter: parent.horizontalCenter } width: parent.width*0.8; height: 3*scr.u; color: "#b89a63" }
                     GridView {
                         id: grid
                         anchors { left: parent.left; right: parent.right; top: tit.bottom; topMargin: 28*scr.u; leftMargin: 20*scr.u; rightMargin: 10*scr.u }
-                        height: scr.height-470*scr.u
+                        height: scr.height-390*scr.u
                         clip: true; cellWidth: Math.floor(width/4); cellHeight: 150*scr.u
                         onCountChanged: if (currentIndex < 0 && count > 0) currentIndex = 0
                         keyNavigationEnabled: false; highlightMoveDuration: 80
@@ -185,17 +185,16 @@ PlasmoidItem {
                         }
                     }
                 }
-                // aplicaciones en marcha: ir a ellas o silenciarlas
+                // barra de aplicaciones en marcha: ir a ellas o silenciarlas
                 Activas {
-                    x: 1060*scr.u; y: scr.height-205*scr.u; width: scr.width-x-70*scr.u; height: 115*scr.u
-                    opacity: scr.abre
-                    u: scr.u; activo: win.visible; horizontal: true; radio: 8
+                    x: 40*scr.u; y: scr.height-116*scr.u; width: scr.width-80*scr.u; height: 96*scr.u
+                    opacity: scr.abre; radio: 10
+                    u: scr.u; activo: win.visible
                     titulo: "EN MARCHA"; letra: "Reggae One"
                     fondo: "#241a12"; texto: "#f7ecd2"; acento: "#e06000"; suave: "#c8b48a"
                     onElegida: win.close()
-                    MouseArea { anchors.fill: parent; z: -1 }
                 }
-                T { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 28*scr.u } text: "ESCRIBE PARA BUSCAR   ·   FLECHAS Y ENTER   ·   TAB PASA AL PERGAMINO   ·   ESC"; font.family: "Reggae One"; font.pixelSize: 20*scr.u; color: "#c9ad78" }
+                T { anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 18*scr.u } text: "ESCRIBE PARA BUSCAR   ·   FLECHAS Y ENTER   ·   TAB PASA AL PERGAMINO   ·   ESC"; font.family: "Reggae One"; font.pixelSize: 20*scr.u; color: "#c9ad78" }
             }
         }
     }

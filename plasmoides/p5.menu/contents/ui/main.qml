@@ -139,7 +139,7 @@ PlasmoidItem {
                         readonly property bool cur: win.sel === index
                         readonly property real sz: [74,66,62,66,62,70,60,56,64][index]*scr.u
                         x: ([90,150,110,170,120,180,130,100,160][index] + (cur ? 45 : 0))*scr.u - scr.slide*(300+index*130)
-                        y: (190+index*92)*scr.u
+                        y: (150+index*86)*scr.u
                         width: lab.implicitWidth+80*scr.u; height: 92*scr.u
                         rotation: [-5,-2,-6,-3,-5,-2,-6,-3,-5][index]
                         scale: cur ? 1.14 : 1; transformOrigin: Item.Left; z: cur ? 5 : 0
@@ -151,24 +151,11 @@ PlasmoidItem {
                     }
                 }
 
-                // aplicaciones en marcha: ir a ellas o silenciarlas
-                Activas {
-                    x: parent.width*0.665 + (win.listing ? parent.width*0.5 : 0)
-                    y: parent.height*0.1; width: parent.width*0.3; height: parent.height*0.76
-                    opacity: 1-scr.slide
-                    u: scr.u; activo: win.visible
-                    titulo: "EN MARCHA"; letra: "Bebas Neue"
-                    fondo: "#0b0b0b"; texto: "#f6f4ef"; acento: "#e60012"; suave: "#9a9590"
-                    onElegida: win.close()
-                    Behavior on x { NumberAnimation { duration: 190; easing.type: Easing.OutCubic } }
-                    MouseArea { anchors.fill: parent; z: -1 }
-                }
-
                 // lista de aplicaciones
                 Item {
                     id: pane
                     x: parent.width*0.47 + (win.listing ? 0 : parent.width*0.6); y: parent.height*0.07
-                    width: parent.width*0.5; height: parent.height*0.84; rotation: 1.2
+                    width: parent.width*0.5; height: parent.height*0.78; rotation: 1.2
                     Behavior on x { NumberAnimation { duration: 190; easing.type: Easing.OutCubic } }
                     MouseArea { anchors.fill: parent }
                     Skew { anchors.fill: parent; slant: 46*scr.u; color: "#0b0b0b"; border: "#f6f4ef"; borderWidth: 6*scr.u; shadow: "#e60012"; shadowOffset: 16*scr.u }
@@ -201,8 +188,17 @@ PlasmoidItem {
                         }
                     }
                 }
-                Skew { anchors { right: parent.right; bottom: parent.bottom; rightMargin: 40*scr.u; bottomMargin: 20*scr.u } width: 620*scr.u; height: 44*scr.u; slant: 14*scr.u; color: "#0b0b0b"; border: "#f6f4ef"; borderWidth: 2
+                Skew { anchors { right: parent.right; top: parent.top; rightMargin: 40*scr.u; topMargin: 10*scr.u } width: 620*scr.u; height: 36*scr.u; slant: 14*scr.u; color: "#0b0b0b"; border: "#f6f4ef"; borderWidth: 2
                     Text { renderType: Text.CurveRendering; anchors.centerIn: parent; text: "↑↓ ELEGIR   ·   ENTER CONFIRMAR   ·   ESC VOLVER"; font.family: "Bebas Neue"; font.pixelSize: 22*scr.u; color: "#f6f4ef" } }
+                // barra de aplicaciones en marcha: ir a ellas o silenciarlas
+                Activas {
+                    x: 40*scr.u; y: scr.height-116*scr.u; width: scr.width-80*scr.u; height: 96*scr.u
+                    opacity: 1-scr.slide; radio: 0
+                    u: scr.u; activo: win.visible
+                    titulo: "EN MARCHA"; letra: "Bebas Neue"
+                    fondo: "#0b0b0b"; texto: "#f6f4ef"; acento: "#e60012"; suave: "#9a9590"
+                    onElegida: win.close()
+                }
             }
         }
     }

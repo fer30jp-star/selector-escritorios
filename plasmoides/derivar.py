@@ -172,5 +172,5 @@ t=re.sub(r' *Image \{[^\n]*source: "icono\.svg"[^\n]*\n','        Chapa { anchor
 t=sub(t,'["FONDOS",','["HÉROE AL AZAR", () => exec("\\"$HOME/.local/bin/temas\\" heroe azar")],\n                ["FONDOS",')
 # una entrada más: la lista se aprieta un poco
 t=sub(t,'[74,66,62,66,62,70,60,56,64][index]','[70,62,60,62,60,64,64,58,56,62][index]'); t=sub(t,'[90,150,110,170,120,180,130,100,160][index]','[90,150,110,170,120,180,130,160,100,160][index]')
-t=sub(t,'(190+index*92)*scr.u','(176+index*(win.entries.length > 9 ? 84 : 92))*scr.u'); t=sub(t,'[-5,-2,-6,-3,-5,-2,-6,-3,-5][index]','[-5,-2,-6,-3,-5,-2,-4,-6,-3,-5][index]')
+t=sub(t,'(150+index*86)*scr.u','(146+index*(win.entries.length > 9 ? 78 : 86))*scr.u'); t=sub(t,'[-5,-2,-6,-3,-5,-2,-6,-3,-5][index]','[-5,-2,-6,-3,-5,-2,-4,-6,-3,-5][index]')
 put('menu','Marvel Menú','Menú a pantalla completa','Application Launchers',t,None,'mar')
