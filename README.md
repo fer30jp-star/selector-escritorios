@@ -18,6 +18,7 @@ Escritorios completos e intercambiables: paneles, widgets, tema, cursor, ventana
 - **Menú (Meta)**: abajo, la barra «En marcha» con las apps abiertas; el altavoz las silencia y la rueda cambia su volumen.
 - **Dibujo**: `escritorio grafica cpu` hace que Plasma (y el selector) dibujen sin la gráfica, solo con CPU y RAM;
   `escritorio grafica gpu` lo devuelve. Se aplica al reiniciar Plasma.
+  Ojo: sin la gráfica, los fondos animados de waywallen se ven en negro.
 - **Juegos**: cada juego enseña su nota de ProtonDB (`juegos protondb <id>`).
 
 ## Marvel: elige tu héroe

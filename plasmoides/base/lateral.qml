@@ -234,6 +234,7 @@
                             }
                         }
                     }
+                    T { visible: root.verAjustesBarra && root.grafica === "cpu"; Layout.fillWidth: true; wrapMode: Text.Wrap; text: "Ojo: sin la gráfica, los fondos animados (waywallen) se ven en negro."; font.family: tm.fuente2; font.pixelSize: 13*tm.k; color: tm.suave }
                     T { visible: root.verAjustesBarra && root.pendiente; Layout.fillWidth: true; wrapMode: Text.Wrap; text: "Se aplica al reiniciar Plasma (o al volver a entrar en la sesión)."; font.family: tm.fuente2; font.pixelSize: 14*tm.k; color: tm.suave }
                     Item {
                         visible: root.verAjustesBarra && root.pendiente; Layout.fillWidth: true; Layout.preferredHeight: 32
