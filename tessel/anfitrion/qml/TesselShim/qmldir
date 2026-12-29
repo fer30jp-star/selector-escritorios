@@ -1,0 +1,9 @@
+module TesselShim
+PlasmoidItem 1.0 PlasmoidItem.qml
+PlasmoidInfo 1.0 PlasmoidInfo.qml
+Types 1.0 Types.qml
+singleton PreferredDevice 1.0 PreferredDevice.qml
+Mpris2Model 1.0 Mpris2Model.qml
+PlaybackStatus 1.0 PlaybackStatus.qml
+VirtualDesktopInfo 1.0 VirtualDesktopInfo.qml
+Sensor 1.0 Sensor.qml
