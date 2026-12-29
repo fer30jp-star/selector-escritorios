@@ -15,10 +15,13 @@ use crate::paneles::*;
 
 const APPLETS: &str = "plasma-org.kde.plasma.desktop-appletsrc";
 /// Widgets del sistema que los escritorios derivados conservan en la barra.
-const CONSERVAR: [&str; 7] = [
+const CONSERVAR: [&str; 8] = [
     "org.kde.kdeconnect", "KdeControlStation", "org.kde.plasma.volume", "org.kde.plasma.battery", "org.kde.plasma.notifications",
-    "org.kde.plasma.devicenotifier", "org.kde.plasma.shutdownorswitch",
+    "org.kde.plasma.devicenotifier", "org.kde.plasma.shutdownorswitch", "org.kde.plasma.lock_logout",
 ];
+/// El botón de apagar: `shutdownorswitch` ya no viene en Plasma 6.8 y deja un icono roto; `lock_logout` sí.
+const APAGAR_VIEJO: &str = "org.kde.plasma.shutdownorswitch";
+const APAGAR: &str = "org.kde.plasma.lock_logout";
 
 pub fn raiz() -> Result<PathBuf> {
     Ok(compartido()?.join("escritorios"))
@@ -459,7 +462,10 @@ fn paneles_caelestia(p: &Perfil, claro: bool) -> Result<()> {
                 b.propios.insert(x.into(), a.id);
             } else if a.plugin == "org.kde.plasma.panelspacer" && b.huecos.is_empty() {
                 b.huecos.push(a.id);
-            } else if a.plugin == "org.kde.plasma.shutdownorswitch" {
+            } else if a.plugin == APAGAR_VIEJO || a.plugin == APAGAR {
+                if a.plugin == APAGAR_VIEJO {
+                    s.poner(&applet(c, &a.id), "plugin", APAGAR);
+                }
                 apagar.push(a.id);
             } else if CONSERVAR.contains(&a.plugin.as_str()) {
                 b.extra.push(a.id);
