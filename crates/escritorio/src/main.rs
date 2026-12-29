@@ -4,10 +4,12 @@
 //!   archivos/  copias completas (paneles y widgets) + los .ini de los que se toman claves del tema
 //!   fondos     "clave-del-monitor id" por línea (Waywallen)
 //! Al salir de un perfil se guarda su estado, así los cambios hechos en él se conservan.
+//! En una sesión de Tessel, `usar`, `alternar`, `actual` y `lista` van por `tessel.rs` (sin Plasma).
 
 mod compartir;
 mod ini;
 mod piezas;
+mod tessel;
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -540,15 +542,14 @@ fn options(name: &str) -> Result<String> {
     Ok(v.to_string())
 }
 
-fn list_json() -> String {
-    let c = current();
-    let v: Vec<_> = list()
+fn list_json(c: &str, names: Vec<String>) -> String {
+    let v: Vec<_> = names
         .into_iter()
         .map(|n| {
             let info: serde_json::Value = serde_json::from_str(&read(&profile(&n).join("perfil.json"))).unwrap_or_default();
             let view = profile(&n).join("vista.png");
             serde_json::json!({
-                "name": n, "active": n == c, "protected": n == ORIGINAL,
+                "name": n, "active": n == c, "protected": n == ORIGINAL || n == tessel::ORIGINAL,
                 "title": info["titulo"].as_str().unwrap_or(&n), "subtitle": info["descripcion"].as_str().unwrap_or(""),
                 "accent": info["acento"].as_str().unwrap_or("#4aa3df"),
                 "preview": if view.exists() { view.display().to_string() } else { String::new() },
@@ -573,13 +574,18 @@ Uso: escritorio <orden>
   exportar <perfil> [archivo]     lo guarda sin datos personales, para compartirlo
   importar <archivo>    añade un escritorio compartido
   vista <perfil>        regenera su imagen de vista previa
+  convertir [perfil…]   prepara perfiles para Tessel (sin nombres: todos)
   lista [--json]        perfiles disponibles
   actual                perfil activo";
 
 fn main() -> Result<()> {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let arg = a.get(1).map(String::as_str);
+    let ts = tessel::es_tessel();
     match a.first().map(String::as_str) {
+        Some("alternar") if ts => with_lock(|| tessel::usar(&tessel::anterior().context("no hay otro escritorio al que cambiar")?)),
+        Some("usar") if ts => with_lock(|| tessel::usar(arg.context("falta el nombre del perfil")?)),
+        Some("convertir") => with_lock(|| tessel::convertir_varios(&a[1..])),
         Some("alternar") => {
             let c = current();
             let prev = read(&root().join("anterior")).trim().to_string();
@@ -619,18 +625,18 @@ fn main() -> Result<()> {
         }),
         Some("vista") => preview(arg.unwrap_or(&current())),
         Some("lista") if arg == Some("--json") => {
-            println!("{}", list_json());
+            println!("{}", if ts { list_json(&tessel::actual(), tessel::lista()) } else { list_json(&current(), list()) });
             Ok(())
         }
         Some("lista") => {
-            let c = current();
-            for p in list() {
+            let (c, ps) = if ts { (tessel::actual(), tessel::lista()) } else { (current(), list()) };
+            for p in ps {
                 println!("{} {p}", if p == c { "*" } else { " " });
             }
             Ok(())
         }
         Some("actual") => {
-            println!("{}", current());
+            println!("{}", if ts { tessel::actual() } else { current() });
             Ok(())
         }
         _ => {
