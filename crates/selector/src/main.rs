@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::OnceLock;
 
 use eframe::egui::{
     self, pos2, vec2, Align2, Color32, CornerRadius, FontData, FontFamily, FontId, Key, Painter, Rect, Sense, Shape, Stroke,
@@ -29,6 +30,59 @@ impl Desk {
     fn color(&self) -> Color32 {
         Color32::from_hex(&self.accent).unwrap_or(Color32::from_rgb(74, 163, 223))
     }
+
+    /// El aspecto propio de Tessel: no es un perfil de verdad, solo se puede entrar en él.
+    fn virtual_(&self) -> bool {
+        self.name == TESSEL_ORIGINAL
+    }
+}
+
+/// Perfil virtual con el Tessel de antes del selector.
+const TESSEL_ORIGINAL: &str = "tessel-original";
+
+/// Escritorio en el que corre esta sesión.
+#[derive(Clone, Copy, PartialEq)]
+enum Sesion {
+    Kde,
+    Tessel,
+    Otra,
+}
+
+impl Sesion {
+    fn detectar() -> Self {
+        let mut nombres = String::new();
+        for v in ["XDG_CURRENT_DESKTOP", "XDG_SESSION_DESKTOP", "DESKTOP_SESSION"] {
+            nombres.push_str(&std::env::var(v).unwrap_or_default().to_lowercase());
+            nombres.push(':');
+        }
+        // DESKTOP_SESSION puede ser una ruta (…/sessions/tessel); se mira solo el último trozo.
+        let tiene = |x: &str| nombres.split([':', ';']).any(|n| n.rsplit('/').next() == Some(x));
+        if tiene("tessel") {
+            Sesion::Tessel
+        } else if tiene("kde") || tiene("plasma") || tiene("plasmawayland") || tiene("plasmax11") {
+            Sesion::Kde
+        } else {
+            Sesion::Otra
+        }
+    }
+
+    fn nombre(self) -> &'static str {
+        match self {
+            Sesion::Kde => "KDE PLASMA",
+            Sesion::Tessel => "TESSEL",
+            Sesion::Otra => "OTRO ESCRITORIO",
+        }
+    }
+
+    /// Las opciones de la barra y el modo edición solo existen con plasmashell.
+    fn plasma(self) -> bool {
+        self == Sesion::Kde
+    }
+}
+
+fn sesion() -> Sesion {
+    static S: OnceLock<Sesion> = OnceLock::new();
+    *S.get_or_init(Sesion::detectar)
 }
 
 #[derive(Deserialize, Clone, Default)]
@@ -134,6 +188,33 @@ fn tool() -> PathBuf {
 fn load() -> Vec<Desk> {
     let Ok(o) = Command::new(tool()).args(["lista", "--json"]).output() else { return vec![] };
     let mut v: Vec<Desk> = serde_json::from_slice(&o.stdout).unwrap_or_default();
+    if sesion() == Sesion::Tessel && !v.is_empty() {
+        // En Tessel manda lo que diga `escritorio actual`.
+        let actual = Command::new(tool())
+            .arg("actual")
+            .output()
+            .ok()
+            .filter(|o| o.status.success())
+            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+            .unwrap_or_default();
+        if !actual.is_empty() {
+            for d in &mut v {
+                d.active = d.name == actual;
+            }
+        }
+        if !v.iter().any(Desk::virtual_) {
+            let vista = home().join(".local/share/escritorios").join(TESSEL_ORIGINAL).join("vista.png");
+            v.push(Desk {
+                name: TESSEL_ORIGINAL.into(),
+                title: "Tessel original".into(),
+                subtitle: "Tessel tal como venía, antes del selector".into(),
+                accent: "#8a94a6".into(),
+                preview: if vista.exists() { vista.display().to_string() } else { String::new() },
+                active: actual == TESSEL_ORIGINAL,
+                protected: true,
+            });
+        }
+    }
     v.sort_by_key(|d| (!d.protected, d.title.to_lowercase()));
     v
 }
@@ -165,7 +246,7 @@ impl App {
             app.ajustes = app.desks.get(sel).and_then(Ajustes::cargar);
         }
         // Los perfiles sin vista previa se capturan solos.
-        for n in app.desks.iter().filter(|d| d.preview.is_empty()).map(|d| d.name.clone()).collect::<Vec<_>>() {
+        for n in app.desks.iter().filter(|d| d.preview.is_empty() && !d.virtual_()).map(|d| d.name.clone()).collect::<Vec<_>>() {
             app.refresh(&cc.egui_ctx, &n);
         }
         app
@@ -221,7 +302,7 @@ impl App {
             if let Some(n) = d.stale.filter(|n| self.desks.iter().any(|x| x.name == *n)) {
                 self.refresh(ctx, &n);
             }
-            for n in self.desks.iter().filter(|x| x.preview.is_empty()).map(|x| x.name.clone()).collect::<Vec<_>>() {
+            for n in self.desks.iter().filter(|x| x.preview.is_empty() && !x.virtual_()).map(|x| x.name.clone()).collect::<Vec<_>>() {
                 if d.ok && self.busy == 0 {
                     self.refresh(ctx, &n);
                 }
@@ -253,7 +334,7 @@ impl App {
         if pressed(Key::Enter) {
             self.enter(ctx);
         }
-        if pressed(Key::P) {
+        if pressed(Key::P) && !self.desks[self.sel].virtual_() {
             self.ajustes = Ajustes::cargar(&self.desks[self.sel]);
         }
         if pressed(Key::F2) {
@@ -269,7 +350,7 @@ impl App {
 
     fn start(&mut self, copy: bool) {
         let d = &self.desks[self.sel];
-        if !copy && d.protected {
+        if d.virtual_() || (!copy && d.protected) {
             return;
         }
         self.input = if copy { format!("{}-copia", d.name) } else { d.name.clone() };
@@ -281,8 +362,7 @@ impl App {
         let (tx, ctx) = (self.tx.clone(), ctx.clone());
         self.busy += 1;
         std::thread::spawn(move || {
-            let pick = Command::new("kdialog").args(["--title", "Importar escritorio", "--getopenfilename", &home().display().to_string(), "*.escritorio|Escritorios"]).output();
-            let file = pick.ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).filter(|s| !s.is_empty());
+            let file = elegir_archivo();
             let done = |message: String, ok, select| Done { message, ok, select, refresh_image: None, stale: None };
             let _ = tx.send(match file {
                 None => done(String::new(), true, None),
@@ -306,6 +386,7 @@ impl App {
         let gris = Color32::from_gray(160);
         let frame = egui::Frame::new().fill(INK).stroke(Stroke::new(3.0 * u, accent)).inner_margin(34.0 * u);
         let alto = ctx.content_rect().height();
+        let plasma = sesion().plasma();
         egui::Modal::new(egui::Id::unique("personalizar")).frame(frame).show(ctx, |ui| {
             ui.set_width(1500.0 * u);
             ui.horizontal(|ui| {
@@ -350,6 +431,10 @@ impl App {
                 }
                 ui.label(text("CÓMO SE COMPORTA LA BARRA", 24.0, accent));
                 ui.add_space(4.0 * u);
+                if !plasma {
+                    ui.label(text("Solo en KDE: en Tessel la barra no tiene estas opciones.", 20.0, gris));
+                    return;
+                }
                 ui.horizontal(|ui| {
                     let now = a.valor("ocultar", &a.op.ocultar);
                     for (k, l) in [("siempre", "Siempre visible"), ("esquivar", "Deja pasar ventanas"), ("ocultar", "Se oculta sola")] {
@@ -382,10 +467,14 @@ impl App {
                 aplicar = boton(ui, u, &label, n > 0 && self.busy == 0, accent);
                 deshacer = boton(ui, u, "Deshacer lo último", a.op.deshacer && self.busy == 0, Color32::from_gray(44));
                 if a.activo {
-                    mover = boton(ui, u, "Mover y redimensionar", true, Color32::from_gray(44));
+                    mover = boton(ui, u, "Mover y redimensionar", plasma, Color32::from_gray(44));
                 }
                 cerrar = boton(ui, u, "Cerrar", true, Color32::from_gray(44));
-                let t = if a.activo { "Al aplicar, la barra desaparece un momento." } else { "Lo verás cuando entres a este escritorio." };
+                let t = match (a.activo, plasma) {
+                    (false, _) => "Lo verás cuando entres a este escritorio.",
+                    (true, true) => "Al aplicar, la barra desaparece un momento.",
+                    (true, false) => "Mover y redimensionar: solo en KDE.",
+                };
                 ui.label(text(t, 18.0, gris));
             });
         });
@@ -396,7 +485,7 @@ impl App {
             self.work(ctx, &args, format!("«{}» actualizado", a.titulo), None, None);
         } else if deshacer {
             self.work(ctx, &["deshacer", &a.perfil], "Último cambio deshecho".into(), None, None);
-        } else if mover {
+        } else if mover && plasma {
             let _ = Command::new("busctl")
                 .args(["--user", "set-property", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "editMode", "b", "true"])
                 .status();
@@ -450,6 +539,21 @@ impl App {
             }
         }
     }
+}
+
+/// Pide el archivo a importar: kdialog en KDE, zenity en los demás (o el que esté instalado).
+fn elegir_archivo() -> Option<String> {
+    let casa = format!("{}/", home().display());
+    let filename = format!("--filename={casa}");
+    let kdialog = ["kdialog", "--title", "Importar escritorio", "--getopenfilename", &casa, "*.escritorio|Escritorios"];
+    let zenity = ["zenity", "--file-selection", "--title=Importar escritorio", "--file-filter=Escritorios | *.escritorio", &filename];
+    let orden: [&[&str]; 2] = if sesion().plasma() { [&kdialog, &zenity] } else { [&zenity, &kdialog] };
+    for a in orden {
+        // Si el programa no está instalado se prueba el siguiente; si se cancela, no se importa nada.
+        let Ok(o) = Command::new(a[0]).args(&a[1..]).stdin(Stdio::null()).output() else { continue };
+        return Some(String::from_utf8_lossy(&o.stdout).trim().to_string()).filter(|s| o.status.success() && !s.is_empty());
+    }
+    None
 }
 
 /// Botón con la letra de la aplicación.
@@ -528,6 +632,10 @@ impl eframe::App for App {
         picture(ui, &p, &cur, s, Color32::from_gray(38));
         slanted(&p, Rect::from_min_size(s.left_top() - vec2(60.0 * u, 0.0), vec2(760.0 * u, 130.0 * u)), 40.0 * u, accent);
         p.text(s.left_top() + vec2(64.0, 64.0) * u, Align2::LEFT_CENTER, "ELIGE TU MUNDO", font(66.0), PAPER);
+        // Qué sesión está en marcha
+        let ses = Rect::from_min_size(pos2(s.right() - 440.0 * u, s.top() + 40.0 * u), vec2(380.0, 50.0) * u);
+        slanted(&p, ses, 10.0 * u, Color32::from_gray(34));
+        p.text(ses.center(), Align2::CENTER_CENTER, format!("SESIÓN: {}", sesion().nombre()), font(26.0), PAPER);
 
         let size = vec2(960.0, 540.0) * u;
         let mid = pos2(s.center().x, s.top() + 480.0 * u);
@@ -573,14 +681,16 @@ impl eframe::App for App {
         }
 
         // Botonera
+        // «Tessel original» no es un perfil: solo se puede entrar en él.
+        let real = !cur.virtual_();
         let labels: [(&str, bool); 9] = [
-            (if cur.active { "Guardar" } else { "Entrar" }, true),
-            ("Personalizar", true),
-            ("Duplicar", true),
+            (if cur.active { "Guardar" } else { "Entrar" }, real || !cur.active),
+            ("Personalizar", real),
+            ("Duplicar", real),
             ("Renombrar", !cur.protected),
-            ("Compartir", true),
+            ("Compartir", real),
             ("Importar", self.busy == 0),
-            ("Rehacer vista", true),
+            ("Rehacer vista", real || cur.active),
             ("Borrar", !cur.protected && !cur.active),
             ("Cerrar", true),
         ];
